@@ -49,7 +49,7 @@ svg.i{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 .cover:after,.edge:after{content:"";position:absolute;left:0;right:0;bottom:7px;height:2px;background:repeating-linear-gradient(90deg,var(--stitch) 0 13px,transparent 13px 21px);opacity:.75}
 .cover .lab{font-size:15px;opacity:.9}
 .cover .big{font:600 44px/1.05 var(--num);letter-spacing:-.01em;margin:2px 0 4px;overflow-wrap:anywhere}
-.cover .two{display:flex;gap:22px;flex-wrap:wrap;font-size:15px;margin-top:8px}
+.cover .two{display:flex;gap:3px 22px;flex-wrap:wrap;font-size:15px;margin-top:8px}
 .cover .two b{font:600 17px var(--num)}
 
 main{max-width:880px;margin:auto;padding:0 16px calc(var(--tab) + var(--bot) + 96px)}
@@ -93,6 +93,10 @@ main{max-width:880px;margin:auto;padding:0 16px calc(var(--tab) + var(--bot) + 9
 .c1{background:var(--s1)}.c2{background:var(--s2)}.c3{background:var(--s3)}.c4{background:var(--s4)}
 details summary{color:var(--act);font-weight:500;min-height:44px;display:flex;align-items:center;cursor:pointer;list-style:none}
 details summary::-webkit-details-marker{display:none}
+.freeSum{align-items:center;justify-content:space-between;color:var(--ink)}.freeSum h2{font:600 20px/1.2 var(--num)}.freeSum .free{display:block}.freeSum svg{color:var(--soft);transition:transform .15s}[open]>.freeSum svg{transform:rotate(180deg)}
+.row .sw{display:inline-block;margin-right:9px}
+.curp.right{float:right;margin:2px 0 6px 12px}.curp.right button{min-width:58px;min-height:44px}
+.cv{display:block;width:100%;color:inherit}.cv>span{display:block}.cv .two{display:flex}
 .figs{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
 .figs div{font-size:14px;color:var(--soft);min-width:0}
 .figs b{display:block;font:600 21px/1.2 var(--num);color:var(--ink);overflow-wrap:anywhere}
@@ -156,18 +160,55 @@ input[type=range]{width:100%;height:44px;accent-color:var(--s1);margin:0}
 .tabs .on{color:var(--act);font-weight:600}
 .add{position:fixed;right:16px;bottom:calc(var(--tab) + var(--bot) + 14px);z-index:21;background:var(--act);color:var(--on-act);height:56px;border-radius:16px;padding:0 20px 0 15px;display:flex;align-items:center;gap:7px;font-weight:600;box-shadow:0 4px 14px rgba(15,30,60,.32)}
 
+/* page pinned behind a sheet */
+body.frozen{position:fixed;left:0;right:0;width:100%;overflow:hidden}
+html:has(body.frozen){overflow:hidden}
+.frozen .bar{position:fixed;top:0;left:0;right:0}.frozen #top{padding-top:var(--barh,0px)}
+
 /* sheet */
-body:has(dialog[open]){overflow:hidden}
-dialog{border:0;padding:0;margin:auto auto var(--kb,0px);width:100%;max-width:560px;max-height:none;height:fit-content;background:var(--page);color:var(--ink);border-radius:16px 16px 0 0;overflow:hidden}
-dialog::backdrop{background:rgba(10,15,25,.5)}
-dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - var(--top) - 14px - var(--kb,0px))}
-dialog header{display:flex;align-items:center;border-bottom:1px solid var(--rule);padding:4px 6px;flex:none}
-dialog header h2{flex:1;text-align:center;font:600 18px var(--num);padding-top:2px}
-dialog header button{min-width:76px;min-height:44px;padding:0 10px;color:var(--act);font-size:16px}
-dialog header .ok{font-weight:700;text-align:right}
-.body{overflow-y:auto;padding:4px 16px calc(24px + var(--bot));overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.err{color:var(--bad);font-size:15px;font-weight:500;padding:10px 16px 0;flex:none}.err:empty{display:none}
-@media (prefers-reduced-motion:no-preference){dialog[open]{animation:up .2s ease-out}@keyframes up{from{transform:translateY(40px)}}}
+dialog{position:fixed;inset:0;z-index:50;border:0;padding:0;margin:auto auto var(--kb,0px);width:100%;max-width:560px;max-height:none;height:fit-content;background:var(--page);color:var(--ink);border-radius:20px 20px 0 0;overflow:hidden;box-shadow:0 -6px 30px rgba(10,15,25,.22)}
+dialog:not([open]){pointer-events:none}
+dialog,dialog::backdrop,dialog footer{touch-action:none}
+dialog::backdrop{background:rgba(10,15,25,.52)}
+dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - var(--top) - 22px - var(--kb,0px))}
+dialog header{position:relative;display:flex;align-items:center;gap:8px;padding:18px 8px 6px 20px;flex:none;touch-action:none;user-select:none;-webkit-user-select:none}
+.grip{position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--rule)}
+dialog header h2{flex:1;font:600 21px/1.2 var(--num);overflow-wrap:anywhere}
+.x{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--soft);flex:none}
+.x svg{width:28px;height:28px;padding:5px;border-radius:50%;background:var(--field)}
+.body{overflow-y:auto;padding:0 20px 18px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;min-height:0;touch-action:pan-y}
+/* One spare pixel keeps this box scrollable, so a swipe ends here and never reaches the page. */
+.inner{min-height:calc(100% + 1px)}
+.say{padding:4px 0 8px}
+dialog footer{flex:none;padding:10px 20px calc(12px + var(--bot));border-top:1px solid var(--rule);background:var(--page)}
+dialog footer.none{border:0;padding:0 20px var(--bot)}
+dialog footer>div{display:flex;gap:10px}
+dialog footer .btn{flex:1;min-height:50px;font-size:17px;border-radius:12px}
+.btn.danger{background:var(--bad);color:var(--page)}
+.kb{display:none;width:56px;min-height:50px;border-radius:12px;background:var(--field);align-items:center;justify-content:center;flex:none;color:var(--ink)}
+.typing .kb{display:flex}.typing dialog footer{padding-bottom:10px}.typing footer.none{padding:8px 20px;border-top:1px solid var(--rule)}.typing footer.none>div{justify-content:flex-end}
+.err{color:var(--bad);font-size:15px;font-weight:500;padding-bottom:8px}.err:empty{display:none}
+#kbd{display:none;position:fixed;right:16px;bottom:calc(var(--kb,0px) + 12px);z-index:40;background:#17202e;color:#fff;border-radius:12px;min-height:46px;padding:0 14px;align-items:center;gap:8px;font-weight:600;font-size:15px;box-shadow:0 4px 14px rgba(15,30,60,.32)}
+:root[data-theme=dark] #kbd{background:#39424f}
+.typing:not(.frozen) #kbd{display:flex}.typing:not(.frozen) .add{display:none}
+@media (prefers-reduced-motion:no-preference){
+ dialog{transform:translateY(100%);transition:transform .24s cubic-bezier(.25,.8,.3,1),display .24s allow-discrete,overlay .24s allow-discrete}
+ dialog[open]{transform:none}
+ dialog::backdrop{opacity:0;transition:opacity .24s,display .24s allow-discrete,overlay .24s allow-discrete}dialog[open]::backdrop{opacity:1}
+ @starting-style{dialog[open]{transform:translateY(100%)}dialog[open]::backdrop{opacity:0}}
+ dialog.drag{transition:none}
+}
+
+/* folded extras, currency pills */
+.fold{margin-top:16px;border-top:1px solid var(--rule)}
+.fold summary{color:var(--ink);justify-content:space-between;gap:12px;min-height:56px}
+.fold summary small{display:block;font-weight:400;font-size:14px;color:var(--soft)}
+.fold summary svg{width:18px;height:18px;color:var(--soft);transition:transform .15s}.fold[open] summary svg{transform:rotate(180deg)}
+.fold>:nth-child(2){margin-top:2px}
+.pair{display:flex;gap:8px;align-items:center}.pair input:not([type=radio]){flex:1}
+.curp{flex:none;width:auto}.curp label{padding:0 11px;min-width:52px;font-size:14px}
+.curs{flex:none;width:auto!important;font:600 15px var(--txt)!important}
+.split{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px}
 .toast{position:fixed;left:16px;right:16px;bottom:calc(var(--tab) + var(--bot) + 80px);z-index:60;background:#17202e;color:#fff;border-radius:12px;padding:6px 8px 6px 16px;display:flex;align-items:center;gap:8px;min-height:52px;max-width:520px;margin:auto;font-size:15px}
 :root[data-theme=dark] .toast{background:#39424f}
 .toast span{flex:1}.toast button{color:#a9c8ff;font-weight:600;min-height:44px;padding:0 10px}
@@ -197,7 +238,7 @@ ol.steps{padding-left:22px}ol.steps li{margin:10px 0}
  .tabs{top:0;right:auto;width:104px;flex-direction:column;justify-content:flex-start;border-top:0;border-right:1px solid var(--rule);padding:64px 0 0}.tabs button{flex:none;height:72px}
  body:not(.bare){padding-left:104px}.add{bottom:24px;right:24px}main{padding-bottom:110px}.toast{bottom:92px}
  .grid{columns:2;column-gap:44px}.grid>.sec{break-inside:avoid}
- dialog{margin:auto;border-radius:16px}
+ dialog{margin:auto;border-radius:20px}body.frozen:not(.bare) .bar{left:104px}
 }
 @media (max-width:350px){.cover .big{font-size:36px}.figs b{font-size:18px}.add span{display:none}.add{padding:0 16px}}
 </style>
@@ -206,6 +247,7 @@ ol.steps{padding-left:22px}ol.steps li{margin:10px 0}
 <div id="top"></div>
 <main id="view"></main>
 <div id="foot"></div>
+<button id="kbd" type="button" data-a="kbd"></button>
 <dialog id="sheet"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="lock"></div>
@@ -214,7 +256,7 @@ ol.steps{padding-left:22px}ol.steps li{margin:10px 0}
 (function (root) {
 'use strict';
 const C = {};
-C.SCHEMA = 1;
+C.SCHEMA = 2; // 2: plan budgets and lines may carry their own currency, loans carry a lender
 
 /* ---------- ids and dates ---------- */
 let seq = 0;
@@ -278,6 +320,12 @@ C.fmt = (minor, cur = 'BDT', o = {}) => {
   return (neg ? '\u2212' : o.plus && a ? '+' : '') + sym + body;
 };
 
+/* Adds separators while typing. Leaves anything that is not a plain number alone. */
+C.typed = (str, style) => {
+  const s = String(str == null ? '' : str).replace(/,/g, ''), q = /^(\d+)(\.\d*)?$/.exec(s);
+  return q ? C.group(q[1].replace(/^0+(?=\d)/, ''), style) + (q[2] || '') : String(str == null ? '' : str);
+};
+
 /* ---------- defaults ---------- */
 C.TYPES = {
   cash: { n: 'Cash', side: 'asset', liquid: true },
@@ -293,6 +341,9 @@ C.TYPES = {
   loan: { n: 'Loan', side: 'debt', group: 'Loans' },
   borrowed: { n: 'Money I owe', side: 'debt', group: 'Loans' }
 };
+C.LENDERS = { bank: 'Bank', family: 'Family', friend: 'Friend', employer: 'Employer', ngo: 'NGO or co-operative', other: 'Other' };
+/* Who a loan came from, or who holds money you lent. */
+C.lender = a => { const k = C.LENDERS[a.src], n = (a.lender || '').trim(); return n && k && k !== 'Other' ? `${n} (${k.toLowerCase()})` : n || k || ''; };
 C.isDebt = t => (C.TYPES[t] || {}).side === 'debt';
 C.isLiquid = t => !!(C.TYPES[t] || {}).liquid;
 C.groupOf = t => C.TYPES[t].group || 'Cash and bank';
@@ -329,7 +380,8 @@ C.clean = raw => {
   s.tx = s.tx.filter(t => t && t.id && C.isDate(t.date) && int(t.amount) && ids.has(t.acct) && (t.type !== 'transfer' || ids.has(t.to)) && ['expense', 'income', 'transfer', 'adjust'].includes(t.type));
   for (const t of s.tx) if (!['me', 'spouse', 'joint'].includes(t.who)) t.who = 'me';
   s.goals = s.goals.filter(g => g && g.id).map(g => Object.assign({ area: 'other', target: 0, monthly: 0, who: 'me' }, g, { moves: (g.moves || []).filter(m => C.isDate(m.date) && int(m.amount)) }));
-  s.plans = s.plans.filter(p => p && p.id && C.PLAN_KINDS[p.kind]).map(p => Object.assign({ cur: s.settings.base, budget: null, outside: true, status: 'open', who: 'joint' }, p, { items: (p.items || []).map(i => Object.assign({ planned: 0 }, i, { id: i.id || C.id() })) }));
+  s.plans = s.plans.filter(p => p && p.id && C.PLAN_KINDS[p.kind]).map(p => Object.assign({ cur: s.settings.base, budget: null, outside: true, status: 'open', who: 'joint' }, p, { items: (p.items || []).map(i => { const x = Object.assign({ planned: 0 }, i, { id: i.id || C.id() }); if (!C.SYMBOL[x.cur]) delete x.cur; return x; }) }));
+  for (const p of s.plans) if (!C.SYMBOL[p.budgetCur]) delete p.budgetCur;
   s.sched = s.sched.filter(r => r && r.id && C.isDate(r.next) && int(r.amount) && ids.has(r.acct) && C.FREQ[r.freq]);
   s.budgets = s.budgets.filter(x => x && x.cat && Array.isArray(x.steps));
   s.schema = C.SCHEMA;
@@ -527,14 +579,19 @@ C.free = (s, today, who = 'all', bal) => {
 C.plan = (s, p, today) => {
   const am = amapOf(s), items = {}; let spent = 0;
   for (const t of s.tx) if (t.plan === p.id && (t.type === 'expense' || t.type === 'transfer')) { const v = C.txBase(s, t, am); spent += v; if (t.item) items[t.item] = (items[t.item] || 0) + v; }
-  const conv = v => C.fromBase(s, v, p.cur), planned = p.items.reduce((t, i) => t + (i.planned || 0), 0);
-  const budget = p.budget != null ? p.budget : planned, r = { planned, budget, set: p.budget != null || planned > 0, spent: conv(spent), spentBase: spent, items: {}, budgetBase: C.toBase(s, budget, p.cur) };
+  /* Every figure comes in two forms: in the plan's own currency and in base currency (…Base).
+     An amount typed in one of the two is kept exact in that one. */
+  const conv = v => C.fromBase(s, v, p.cur), both = (v, cur) => (cur && cur !== p.cur ? [conv(C.toBase(s, v, cur)), C.toBase(s, v, cur)] : [v, C.toBase(s, v, p.cur)]);
+  let planned = 0, plannedBase = 0; const lines = {};
+  for (const i of p.items) { const [x, y] = both(i.planned || 0, i.cur); planned += x; plannedBase += y; lines[i.id] = [x, y]; }
+  const [budget, budgetBase] = p.budget != null ? both(p.budget, p.budgetCur) : [planned, plannedBase];
+  const r = { planned, plannedBase, lines, budget, budgetBase, set: p.budget != null || planned > 0, spent: conv(spent), spentBase: spent, items: {}, itemsBase: items };
   for (const k in items) r.items[k] = conv(items[k]);
-  r.left = budget - r.spent; r.over = p.budget != null && planned > p.budget ? planned - p.budget : 0;
+  r.left = budget - r.spent; r.leftBase = budgetBase - spent; const o = p.budget != null && planned > budget; r.over = o ? planned - budget : 0; r.overBase = o ? plannedBase - budgetBase : 0;
   if (p.start) {
     r.days = C.daysBetween(today, p.start);
     const last = p.end || p.start; r.phase = today < p.start ? 'ahead' : today <= last ? 'now' : 'past';
-    if (p.kind === 'trip' && p.end) { r.length = C.daysBetween(p.start, p.end) + 1; const n = r.phase === 'now' ? C.daysBetween(today, p.end) + 1 : r.length; r.perDay = Math.floor((r.phase === 'now' ? Math.max(0, r.left) : budget) / n); }
+    if (p.kind === 'trip' && p.end) { r.length = C.daysBetween(p.start, p.end) + 1; const n = r.phase === 'now' ? C.daysBetween(today, p.end) + 1 : r.length; const live = r.phase === 'now'; r.perDay = Math.floor((live ? Math.max(0, r.left) : budget) / n); r.perDayBase = Math.floor((live ? Math.max(0, r.leftBase) : budgetBase) / n); }
   }
   return r;
 };
@@ -599,7 +656,7 @@ if (typeof module !== 'undefined') module.exports = C;
 /* ===== helpers ===== */
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '1.0.2259';
+const VERSION = '1.0.1060';
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isPhone = isIOS || /Android/.test(navigator.userAgent);
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -607,7 +664,7 @@ let S = C.blank(), now = C.today(), locked = false;
 const U = { who: 'all', ym: null, q: '', f: {}, tab: 'save', n: 60, rep: 6, table: false, all: false };
 const I = {
   home: 'M4 11 12 4l8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z', list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01', budget: 'M4 19h16M7 19V10M12 19V5M17 19v-6',
-  goal: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 7.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zM12 12h.01', more: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z', plus: 'M12 5v14M5 12h14', back: 'M15 5l-7 7 7 7', next: 'M9 5l7 7-7 7', down: 'M5 9l7 7 7-7',
+  goal: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 7.800a4.200 4.200 0 1 0 0 8.400 4.200 4.200 0 0 0 0-8.400zM12 12h.01', more: 'M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z', plus: 'M12 5v14M5 12h14', back: 'M15 5l-7 7 7 7', x: 'M6 6l12 12M18 6 6 18', kbd: 'M4 5h16v9H4zM7.500 8h.01M10.500 8h.01M13.500 8h.01M16.500 8h.01M8.500 11h7M9 17.500l3 3 3-3', next: 'M9 5l7 7-7 7', down: 'M5 9l7 7 7-7',
   eye: 'M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z', shut: 'M4 4l16 16M9.9 5.8A9 9 0 0 1 12 5.5c6 0 9.5 6.5 9.5 6.5a17 17 0 0 1-3 3.7M6.2 7.6A16.500 16.500 0 0 0 2.500 12S6 18.500 12 18.500a9 9 0 0 0 4-.9',
   warn: 'M12 4 2.800 19.500h18.400zM12 10v4.500M12 17.200h.01', clock: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 7.500V12l3 2', check: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM8.500 12.200l2.400 2.400 4.600-5', save: 'M12 4v11M7.500 10.500 12 15l4.500-4.500M5 19.500h14', filter: 'M4 7h16M7 12h10M10 17h4'
 };
@@ -684,7 +741,7 @@ const TABS = ['home', 'records', 'budget', 'goals', 'more'];
 function go(r, replace) {
   route = r; if (!replace) depth++;
   try { history[replace ? 'replaceState' : 'pushState']({ r, depth }, '', '#' + r); } catch (e) { /* previews may block this */ }
-  render(); scrollTo(0, 0);
+  render(); if (lockY != null) { lockY = 0; document.body.style.top = '0px'; } else scrollTo(0, 0);
 }
 addEventListener('popstate', e => { if ($('#sheet').open) closeSheet(); if (e.state && e.state.r) { route = e.state.r; depth = e.state.depth || 0; } else { route = 'home'; depth = 0; } render(); });
 function goBack(up) { if (depth > 0 && history.state && history.state.depth > 0) history.back(); else go(up || 'home', true); }
@@ -703,9 +760,17 @@ const ymLabel = ym => { const g = C.range(ym, S.settings.start); return S.settin
 const curYm = () => C.period(now, S.settings.start);
 
 /* ===== form fields ===== */
+const numStyle = cur => (S.settings.group === 'thousand' || (cur && cur !== 'BDT' && cur !== 'INR') ? 'thousand' : 'lakh');
 const F = {
-  text: (n, l, v, o = {}) => `<label class="f"><span>${l}</span><input name="${n}" value="${esc(v)}" ${o.type ? `type="${o.type}"` : 'type="text"'} ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.r ? 'data-r' : ''} autocomplete="off" maxlength="${o.max || 80}" placeholder="${esc(o.ph || '')}">${o.h ? `<em>${o.h}</em>` : ''}</label>`,
-  money: (n, l, v, o = {}) => F.text(n, l + (o.cur && o.cur !== B() ? ` (${esc(o.cur)})` : ''), v, Object.assign({ mode: 'decimal', max: 18 }, o)),
+  text: (n, l, v, o = {}) => `<label class="f"><span>${l}</span><input name="${n}" value="${esc(v)}" ${o.m ? `data-m="${o.m}"` : ''} ${o.type ? `type="${o.type}"` : 'type="text"'} ${o.mode ? `inputmode="${o.mode}"` : ''} ${o.r ? 'data-r' : ''} autocomplete="off" maxlength="${o.max || 80}" placeholder="${esc(o.ph || '')}">${o.h ? `<em>${o.h}</em>` : ''}</label>`,
+  money: (n, l, v, o = {}) => { const st = numStyle(o.cur); return F.text(n, l + (o.cur && o.cur !== B() ? ` (${esc(o.cur)})` : ''), C.typed(v, st), Object.assign({ mode: 'decimal', max: 20, m: st }, o)); },
+  /* An amount that may be typed in more than one currency. Pills stay beside the field. */
+  moneyIn: (n, l, v, cn, cur, list, h) => `<div class="f"><span>${l}</span><div class="pair"><input name="${n}" aria-label="${l}" value="${esc(C.typed(v, numStyle(cur)))}" data-m="${numStyle(cur)}" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="${esc(h && h.ph || '0')}">${F.cur(cn, cur, list)}</div>${h && h.id ? `<em id="${h.id}">${h.t || ''}</em>` : ''}</div>`,
+  cur: (n, v, list) => list.length < 2 ? '' : list.length > 3 ? `<select class="curs" name="${n}" data-r aria-label="Currency">${list.map(c => `<option${c === v ? ' selected' : ''}>${esc(c)}</option>`).join('')}</select>` : `<span class="seg curp" role="radiogroup" aria-label="Currency">${list.map(c => `<label><input type="radio" name="${n}" value="${esc(c)}" data-r${c === v ? ' checked' : ''}>${esc(c)}</label>`).join('')}</span>`,
+  /* The large amount at the top of a form. */
+  amt: (v, cur, label, pick = '') => `<div class="amt"><span>${esc((C.SYMBOL[cur] || cur).trim())}</span><input name="amount" data-m="${numStyle(cur)}" inputmode="decimal" autocomplete="off" maxlength="20" placeholder="0" aria-label="${label}" value="${esc(C.typed(v, numStyle(cur)))}">${pick}</div>`,
+  /* Fields most entries never need, one tap away. */
+  more: (d, sum, h, label = 'More options') => `<details class="fold" data-fold${d.more ? ' open' : ''}><summary><span>${label}${sum ? `<small>${esc(sum)}</small>` : ''}</span>${ic('down')}</summary>${h}</details>`,
   date: (n, l, v, o = {}) => F.text(n, l, v, Object.assign({ type: 'date' }, o)),
   area: (n, l, v, ph) => `<label class="f"><span>${l}</span><textarea name="${n}" maxlength="500" placeholder="${esc(ph || '')}">${esc(v)}</textarea></label>`,
   sel: (n, l, v, list, o = {}) => `<label class="f"><span>${l}</span><select name="${n}" ${o.r === false ? '' : 'data-r'}>${list.map(x => x.g ? `<optgroup label="${esc(x.g)}">${x.o.map(y => `<option value="${esc(y[0])}"${y[0] === v ? ' selected' : ''}>${esc(y[1])}</option>`).join('')}</optgroup>` : `<option value="${esc(x[0])}"${x[0] === v ? ' selected' : ''}>${esc(x[1])}</option>`).join('')}</select>${o.h ? `<em>${o.h}</em>` : ''}</label>`,
@@ -722,30 +787,71 @@ function acctOpts(filter, first) {
 let balCache = null; const bal = () => balCache || (balCache = C.balances(S));
 
 /* ===== sheets (forms that slide up) =====
-   o: title, d (draft), body(d) -> html, save(d) -> error text | [field, text] | nothing, ok, wide actions inside body */
-let sh = null;
-function sheet(o) { sh = o; drawSheet(); const d = $('#sheet'); if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } } const f = o.focus && $(`[name="${o.focus}"]`, d); if (f) f.focus(); else d.scrollTop = 0; }
-function drawSheet() {
-  const d = $('#sheet'), top = ($('.body', d) || {}).scrollTop || 0;
-  d.innerHTML = `<form novalidate autocomplete="off"><header><button type="button" data-a="close">${sh.save ? 'Cancel' : 'Close'}</button><h2>${esc(sh.title)}</h2>${sh.save ? `<button class="ok">${sh.ok || 'Save'}</button>` : '<button type="button" tabindex="-1" aria-hidden="true"></button>'}</header><p class="err" role="alert"></p><div class="body">${sh.body(sh.d || {})}</div></form>`;
+   o: title, d (draft), body(d) -> html, save(d) -> error text | [field, text] | nothing, ok (button text),
+      foot (own buttons in place of Save), hints(d) -> {selector: html} updated while typing, on(name, d) */
+let sh = null, lockY = null;
+const touch = navigator.maxTouchPoints > 0;
+/* Pins the page behind a sheet. iPhones ignore overflow:hidden once the keyboard is up, so the page is fixed in place. */
+function freeze(on) {
+  const b = document.body;
+  if (on && lockY == null) { lockY = scrollY; b.style.top = -lockY + 'px'; b.style.setProperty('--barh', (($('.bar') || {}).offsetHeight || 0) + 'px'); b.classList.add('frozen'); }
+  else if (!on && lockY != null) { const y = lockY; lockY = null; b.classList.remove('frozen'); b.style.top = ''; scrollTo(0, y); }
+}
+function sheet(o) {
+  sh = o; const d = $('#sheet'); d.style.transform = ''; d.classList.remove('drag'); drawSheet(true); freeze(true);
+  if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
+  const f = o.focus && $(`[name="${o.focus}"]`, d); if (f) f.focus(); else $('.x', d).blur();
+}
+function drawSheet(fresh) {
+  const d = $('#sheet'), top = fresh ? 0 : ($('.body', d) || {}).scrollTop || 0;
+  const foot = sh.save ? `<button class="btn ok">${sh.ok || 'Save'}</button>` : sh.foot || '';
+  d.innerHTML = `<form novalidate autocomplete="off"><header><i class="grip" aria-hidden="true"></i><h2>${esc(sh.title)}</h2><button type="button" class="x" data-a="close" aria-label="Close">${ic('x')}</button></header><div class="body"><div class="inner">${sh.body(sh.d || {})}</div></div><footer${foot ? '' : ' class="none"'}><p class="err" role="alert"></p><div><button type="button" class="kb" data-a="kbd" aria-label="Hide keyboard">${ic('kbd')}</button>${foot}</div></footer></form>`;
   $('.body', d).scrollTop = top;
 }
-function closeSheet() { const d = $('#sheet'); sh = null; if (d.open) d.close(); d.innerHTML = ''; }
-function sheetErr(e) { const [f, t] = Array.isArray(e) ? e : [null, e]; $('#sheet .err').textContent = t; const x = f && $(`#sheet [name="${f}"]`); if (x) { x.focus(); x.scrollIntoView({ block: 'center' }); } }
-$('#sheet').addEventListener('cancel', e => { e.preventDefault(); closeSheet(); });
-$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') closeSheet(); });
+function closeSheet() { // the old content stays for the slide-out and is cleared after it
+  const d = $('#sheet'); sh = null; if (d.contains(document.activeElement)) document.activeElement.blur();
+  if (d.open) d.close(); freeze(false); setTimeout(() => { if (!sh) d.innerHTML = ''; }, 260);
+}
+/* Closing by accident keeps what was typed. */
+function dismiss() { const o = sh; closeSheet(); if (o && o.save && o.dirty) toast('Closed without saving.', { t: 'Reopen', f: () => sheet(o) }, 8000); }
+function sheetErr(e) { const [f, t] = Array.isArray(e) ? e : [null, e]; $('#sheet .err').textContent = t; const x = f && $(`#sheet [name="${f}"]`); if (x) { const o = x.closest('details'); if (o) o.open = true; x.focus(); x.scrollIntoView({ block: 'center' }); } }
+$('#sheet').addEventListener('cancel', e => { e.preventDefault(); dismiss(); });
+$('#sheet').addEventListener('click', e => { if (e.target.id === 'sheet') dismiss(); else if (touch && !e.target.closest('input,select,textarea,button,label,summary')) hideKeys(); });
 $('#sheet').addEventListener('submit', e => { e.preventDefault(); if (!sh || !sh.save) return; const mine = sh, r = sh.save(sh.d); if (r) sheetErr(r); else if (sh === mine) closeSheet(); });
+$('#sheet').addEventListener('toggle', e => { if (sh && sh.d && e.target.matches('[data-fold]')) sh.d.more = e.target.open; }, true);
 $('#sheet').addEventListener('input', e => {
-  const t = e.target, d = sh && sh.d; if (!t.name || !d) return;
+  const t = e.target, d = sh && sh.d; if (!t.name || !d) return; sh.dirty = true; $('#sheet .err').textContent = '';
   if (t.dataset.list) { d[t.name] = $$(`#sheet [name="${t.name}"]:checked`).map(x => x.value); return; }
+  if (t.dataset.m && t.selectionEnd === t.value.length) { const v = C.typed(t.value, t.dataset.m); if (v !== t.value) { t.value = v; t.setSelectionRange(v.length, v.length); } }
   d[t.name] = t.type === 'checkbox' ? t.checked : t.value;
   if (sh.on) sh.on(t.name, d);
-  if (sh.hints) for (const [q, h] of Object.entries(sh.hints(d))) { const el = $(q); if (el) el.innerHTML = h; }
   if (t.dataset.r != null) { const n = t.name, v = t.value, radio = t.type === 'radio'; drawSheet(); const x = $(`#sheet [name="${n}"]${radio ? `[value="${CSS.escape(v)}"]` : ''}`); if (x && t.type !== 'text') x.focus({ preventScroll: true }); }
+  else if (sh.hints) for (const [q, h] of Object.entries(sh.hints(d))) { const el = $(q); if (el) el.innerHTML = h; }
 });
-/* Lifts the form above the on-screen keyboard. */
-if (window.visualViewport) { const lift = () => { const k = document.documentElement.clientHeight - visualViewport.height - visualViewport.offsetTop; document.documentElement.style.setProperty('--kb', k > 80 && visualViewport.scale < 1.05 ? Math.round(k) + 'px' : '0px'); }; visualViewport.addEventListener('resize', lift); visualViewport.addEventListener('scroll', lift); }
-const ask = (title, text, ok, f) => sheet({ title, d: {}, body: () => `<p style="padding:16px 0">${text}</p><button type="button" class="btn w" data-a="yes">${ok}</button>`, yes: f });
+/* Swipe the title bar down to close. */
+{ let y0 = null, t0 = 0, dy = 0; const d = $('#sheet');
+  d.addEventListener('pointerdown', e => { if (e.target.closest('header') && !e.target.closest('button') && e.pointerType !== 'mouse') { y0 = e.clientY; t0 = e.timeStamp; dy = 0; } });
+  addEventListener('pointermove', e => { if (y0 == null) return; dy = Math.max(0, e.clientY - y0); d.classList.add('drag'); d.style.transform = `translateY(${dy}px)`; });
+  const end = e => { if (y0 == null) return; const fast = dy > 30 && dy / Math.max(1, e.timeStamp - t0) > 0.7; y0 = null; d.classList.remove('drag'); if (e.type === 'pointerup' && (dy > 110 || fast)) { d.style.transform = ''; dismiss(); } else d.style.transform = ''; };
+  addEventListener('pointerup', end); addEventListener('pointercancel', end);
+}
+/* While a sheet is open only its own content may scroll, and never past its ends. */
+{ let y = 0; document.addEventListener('touchstart', e => { y = e.touches[0].clientY; }, { passive: false }); // not passive, or the browser may start moving the page before touchmove can stop it
+  document.addEventListener('touchmove', e => {
+    if (!sh || e.touches.length > 1) return; const box = e.target.closest && e.target.closest('#sheet textarea, #sheet .body'), up = e.touches[0].clientY - y;
+    if (!box || box.scrollHeight <= box.clientHeight + 1 || (up > 0 && box.scrollTop <= 0) || (up < 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 1)) { if (e.cancelable) e.preventDefault(); }
+  }, { passive: false }); }
+
+/* ----- on-screen keyboard ----- */
+const typable = t => t && t.matches && t.matches('textarea:not([readonly]),input:not([type=date]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])');
+const hideKeys = () => { if (typable(document.activeElement)) document.activeElement.blur(); };
+const lift = () => { const v = window.visualViewport; if (!v) return; const k = document.documentElement.clientHeight - v.height - v.offsetTop; document.documentElement.style.setProperty('--kb', k > 80 && v.scale < 1.05 ? Math.round(k) + 'px' : '0px'); };
+if (window.visualViewport) { visualViewport.addEventListener('resize', lift); visualViewport.addEventListener('scroll', lift); }
+document.addEventListener('focusin', e => document.body.classList.toggle('typing', touch && typable(e.target)));
+document.addEventListener('focusout', () => setTimeout(() => { if (typable(document.activeElement)) return; document.body.classList.remove('typing'); if (lockY != null) scrollTo(0, 0); lift(); }, 60));
+document.addEventListener('keydown', e => { if (e.key === 'Enter' && touch && typable(e.target) && e.target.tagName === 'INPUT') { e.preventDefault(); hideKeys(); } });
+
+const ask = (title, text, ok, f) => sheet({ title, d: {}, body: () => `<p class="say">${text}</p>`, foot: `<button type="button" class="btn${/^(Delete|Remove|Start fresh|Continue to erase)/.test(ok) ? ' danger' : ''}" data-a="yes">${ok}</button>`, yes: f });
 
 /* ===== charts ===== */
 const CH = new Map(); let chN = 0;
@@ -843,7 +949,7 @@ function attention() {
     if (C.isLiquid(a.type) && v < 0) add(1, 'warn', `${a.name} is below zero`, `${m(v, a.cur)}. A record may be missing.`, 'Check', 'setBal', { id: a.id });
     if (a.type === 'card' && a.limit && -v > a.limit) add(1, 'warn', `${a.name} is over its limit`, `${m(-v, a.cur)} owed of ${m(a.limit, a.cur)}.`, 'Open', 'go', { r: 'account/' + a.id });
     if (a.type === 'card' && a.due && v < 0) { let d = now.slice(0, 8) + String(a.due).padStart(2, '0'); if (d < now) d = C.addMonths(d, 1); if (C.daysBetween(now, d) <= 5) add(1, 'clock', `${a.name} payment is due ${when(d)}`, `${m(-v, a.cur)} owed.`, 'Pay', 'pay', { id: a.id }); }
-    if (a.until && v) { const n = C.daysBetween(now, a.until); if (['dps', 'fdr'].includes(a.type) && n <= 30) add(3, 'clock', `${a.name} ${n < 0 ? 'matured' : 'matures'} ${when(a.until)}`, a.matures ? `Expected ${m(a.matures, a.cur)}.` : '', 'Open', 'go', { r: 'account/' + a.id }); if (['lent', 'borrowed'].includes(a.type) && n <= 7) add(2, 'clock', `${a.name}: ${m(Math.abs(v), a.cur)} due ${when(a.until)}`, a.type === 'lent' ? 'Money owed to you.' : 'Money you owe.', 'Open', 'go', { r: 'account/' + a.id }); }
+    if (a.until && v) { const n = C.daysBetween(now, a.until); if (['dps', 'fdr'].includes(a.type) && n <= 30) add(3, 'clock', `${a.name} ${n < 0 ? 'matured' : 'matures'} ${when(a.until)}`, a.matures ? `Expected ${m(a.matures, a.cur)}.` : '', 'Open', 'go', { r: 'account/' + a.id }); if (['lent', 'borrowed', 'loan'].includes(a.type) && n <= 7) add(2, 'clock', `${a.name}: ${m(Math.abs(v), a.cur)} due ${when(a.until)}`, a.type === 'lent' ? 'Money owed to you.' : 'Money you owe.', 'Open', 'go', { r: 'account/' + a.id }); }
   }
   for (const c of new Set(S.plans.filter(p => p.status === 'open' && p.cur !== B() && !C.rate(S, p.cur)).map(p => p.cur))) add(1, 'warn', `Set a rate for ${c}`, 'A plan uses it, so its totals need the rate.', 'Set', 'rate', { cur: c });
   for (const r of S.sched) { if (r.done) continue; const n = C.daysBetween(now, r.next); if (n <= 7 && !r.auto) add(n < 0 ? 1 : n <= 2 ? 2 : 4, 'clock', `${r.name} ${n < 0 ? 'was due' : r.type === 'income' ? 'expected' : 'due'} ${when(r.next)}`, `${m(r.amount, (C.acct(S, r.acct) || {}).cur)}, ${dt(r.next)}`, 'Record', 'post', { id: r.id }); }
@@ -862,10 +968,11 @@ function attention() {
 const alertRow = x => `<div class="alert"><span class="${x.lv <= 2 ? 'bad' : 'soft'}">${ic(x.icon)}</span><p>${esc(x.text)}${x.sub ? `<small>${esc(x.sub)}</small>` : ''}</p><button class="btn sm alt" data-a="${x.a}"${data(x.d)}>${x.btn}</button></div>`;
 
 function freeBlock(who) {
-  const f = C.free(S, now, who, bal()), neg = f.free < 0, parts = [['c1', 'Free', Math.max(0, f.free)], ['c2', 'Set aside', f.aside], ['c3', `Bills to ${C.fmtDate(f.end)}`, f.bills], ['c4', 'Card balance', f.card]].filter(x => x[2] > 0);
-  return `<section class="sec" id="free"><h2>Free to use</h2><div class="free ${neg ? 'bad' : ''}">${mr(f.free)}</div>
-  ${parts.length ? `<div class="strip" aria-hidden="true">${parts.map(x => `<i class="${x[0]}" style="flex:${x[2]}"></i>`).join('')}</div><div class="keys">${parts.map(x => `<span><i class="sw ${x[0]}"></i>${x[1]} <b>${mr(x[2])}</b></span>`).join('')}</div>` : ''}
-  <details id="freeHow"><summary>How this adds up</summary>${row({ t: 'In cash, bank and wallets', v: mr(f.liquid) })}${row({ t: 'Set aside for savings goals', v: mr(-f.aside) })}${row({ t: `Scheduled bills up to ${C.fmtDate(f.end)}`, v: mr(-f.bills) })}${row({ t: 'Credit card balance to pay', v: mr(-f.card) })}${row({ t: 'Free to use', v: mr(f.free), c: 'total' })}<p class="note">Income that has not arrived yet is left out.</p></details></section>`;
+  const f = C.free(S, now, who, bal()), neg = f.free < 0, parts = [['c1', 'Free', Math.max(0, f.free)], ['c2', 'Set aside', f.aside], ['c3', 'Bills', f.bills], ['c4', 'Cards', f.card]].filter(x => x[2] > 0), key = c => `<i class="sw ${c}"></i>`;
+  const line = (c, t, v) => `<div class="row"><span class="t"><b>${c ? key(c) : ''}${t}</b></span><span class="v"><b>${mr(v)}</b></span></div>`;
+  return `<section class="sec" id="free"><details id="freeHow"${U.freeOpen ? ' open' : ''}><summary class="freeSum"><span><h2>Free to use</h2><span class="free ${neg ? 'bad' : ''}">${mr(f.free)}</span></span>${ic('down')}</summary>
+  ${line('', 'In cash, bank and wallets', f.liquid)}${line('c2', 'Set aside for savings', -f.aside)}${line('c3', `Bills up to ${C.fmtDate(f.end)}`, -f.bills)}${line('c4', 'Credit cards to pay', -f.card)}${row({ t: 'Free to use', v: mr(f.free), c: 'total' })}<p class="note">Income that has not arrived yet is left out.</p></details>
+  ${parts.length ? `<div class="strip" role="img" aria-label="${parts.map(x => `${x[1]} ${mr(x[2])}`).join(', ')}">${parts.map(x => `<i class="${x[0]}" style="flex:${x[2]}"></i>`).join('')}</div>${parts.length > 1 ? `<div class="keys">${parts.map(x => `<span>${key(x[0])}${x[1]}</span>`).join('')}</div>` : ''}` : ''}</section>`;
 }
 function rankBars(list, total, act) {
   const mx = Math.max(1, ...list.map(x => x.v));
@@ -876,31 +983,38 @@ const budgetRow = (r, tick) => row({ t: catName(r.cat), meter: meter(r.avail > 0
 const pace = ym => { const g = C.range(ym, S.settings.start); return now < g.start || now > g.end ? null : (C.daysBetween(g.start, now) + 1) / (C.daysBetween(g.start, g.end) + 1); };
 const AREA = () => Object.fromEntries(S.areas.map(a => [a.id, a.name]));
 
+const GRADE = { good: ['Strong', 'good'], fair: ['Fair', 'warn'], low: ['Needs work', 'bad'] };
+const gradeLine = l => { const n = g => l.filter(c => c.g === g).length, o = [[n('good'), 'strong'], [n('fair'), 'fair'], [n('low'), n('low') === 1 ? 'needs work' : 'need work']].filter(x => x[0]); return o.length ? o.map(x => x.join(' ')).join(', ') : 'Fills in as you add records'; };
+/* Home answers four questions: what am I worth, what can I spend, what needs me now, how is the month going.
+   Everything longer sits one tap away. */
 P.home = () => {
-  const w = C.worth(S, bal(), U.who), ym = curYm(), g = C.range(ym, S.settings.start), cur = C.sum(S, g.start, now, U.who);
-  const pg = C.range(C.ymAdd(ym, -1), S.settings.start), same = C.addDays(pg.start, Math.min(C.daysBetween(g.start, now), C.daysBetween(pg.start, pg.end))), prev = C.sum(S, pg.start, same, U.who), dif = cur.expense - prev.expense;
-  const ser = C.worthSeries(S, 12, now, U.who), before = ser.length > 1 ? ser[ser.length - 2].net : null, bud = C.budget(S, ym), at = attention(), sh2 = U.all ? at : at.slice(0, 4);
-  const cover = `<div class="cover"><div><div class="lab">Net worth${U.who === 'all' ? '' : `, ${esc(names()[U.who])}`}</div><div class="big n">${mr(w.net)}</div>${before != null ? `<div class="lab">${w.net === before ? 'Same as' : `${mr(Math.abs(w.net - before))} ${w.net > before ? 'more' : 'less'} than`} the end of ${C.fmtYm(C.ymAdd(now.slice(0, 7), -1), true)}</div>` : ''}<div class="two"><span>You own <b>${mr(w.assets)}</b></span><span>You owe <b>${mr(w.debts)}</b></span></div></div></div>`;
-  const todo = [[!S.accounts.length, 'Add your accounts', 'newAcct', {}], [!S.sched.some(r => r.type === 'income'), 'Schedule your salary', 'newSched', { type: 'income' }], [!S.sched.some(r => r.type !== 'income'), 'Schedule a bill or instalment', 'newSched', { type: 'expense' }], [!S.budgets.length, 'Set a monthly limit', 'limit', {}], [!S.goals.length, 'Start a savings goal', 'newGoal', {}]].filter(x => x[0]);
-  const first = !S.settings.dismissed.todo && todo.length ? sec('First steps', todo.map(x => row({ t: x[1], a: x[2], d: x[3] })).join('') + '<button class="link" data-a="dismiss" data-k="todo">Hide these</button>') : '';
-  const plans = S.plans.filter(p => p.status === 'open').sort((a, b) => (a.start || '9') < (b.start || '9') ? -1 : 1).slice(0, 4), goals = C.liveGoals(S), cond = C.condition(S, now, U.who, bal());
-  const byArea = {}; for (const q of goals) { const x = C.goal(S, q, now, bal()), z = byArea[q.area] = byArea[q.area] || { s: 0, t: 0 }; z.s += x.saved; z.u = (z.u || 0) + x.used; z.t += q.target; }
-  const recent = sortTx(S.tx.filter(t => U.who === 'all' || (t.who || 'me') === U.who)).slice(0, 5);
-  const h = freeBlock(U.who) + first
-    + (at.length ? sec('Needs attention', sh2.map(alertRow).join('') + (at.length > 4 ? `<button class="link" data-a="allAlerts">${U.all ? 'Show fewer' : `Show all ${at.length}`}</button>` : '')) : '')
-    + `<div class="grid">`
-    + sec(S.settings.start > 1 ? 'This budget month' : `${C.fmtYm(ym)} so far`, `<div class="figs"><div>Received<b>${mr(cur.income)}</b></div><div>Spent<b>${mr(cur.expense)}</b></div><div>Kept<b class="${cur.kept < 0 ? 'bad' : ''}">${mr(cur.kept)}</b></div></div>${prev.expense ? `<p class="lead">${dif === 0 ? 'Spending matches' : `Spending is ${mr(Math.abs(dif))} ${dif > 0 ? 'higher' : 'lower'} than`} at this point last month.</p>` : ''}`, ['Reports', 'reports'])
-    + sec('Budgets', bud.rows.length ? `<p class="lead">${bud.total.left >= 0 ? `${mr(bud.total.left)} left across ${plural(bud.rows.length, 'limit')}` : `Over by ${mr(-bud.total.left)} in total`}</p>` + [...bud.rows].sort((a, b) => b.pct - a.pct).slice(0, 4).map(r => budgetRow(r, pace(ym))).join('') : empty('Set a limit for a category and Khata tracks what is left each month.', 'limit', 'Set a limit'), ['Budget', 'budget'])
-    + sec('Coming up', plans.length ? plans.map(planRow).join('') : empty('Plan a trip, gifts, an event or a big purchase with its own budget.', 'newPlan', 'Make a plan'), ['Plans', 'goals:plans'])
-    + sec('Savings', goals.length ? Object.entries(byArea).map(([k, z]) => row({ t: AREA()[k] || 'Other', meter: z.t ? meter((z.s + z.u) / z.t, { c: z.s + z.u >= z.t ? 'full' : '' }) : '', s: z.t ? `${pc((z.s + z.u) / z.t)} of ${mr(z.t)}` : 'No target set', v: mr(z.s) })).join('') + row({ t: 'Total saved', v: mr(Object.values(byArea).reduce((t, z) => t + z.s, 0)), c: 'total' }) : empty('Set money aside for health, home, a car or anything else.', 'newGoal', 'Start a goal'), ['Savings', 'goals:save'])
-    + sec('Financial condition', `<p class="lead">${cond.months ? (cond.partial ? 'From this month so far.' : `From your last ${plural(cond.months, 'finished month')}.`) : 'Fills in as you add records.'}</p>` + cond.list.map(c => { const g2 = { good: ['Strong', 'good'], fair: ['Fair', 'warn'], low: ['Needs work', 'bad'] }[c.g]; return `<div class="row"><span class="t"><b>${c.name}</b><small>${c.tip}</small></span><span class="v"><b>${c.v == null ? 'No data' : c.text || (c.k === 'cover' ? c.v.toFixed(1) : pc(c.v))}</b>${g2 ? `<small class="${g2[1]}">${g2[0]}</small>` : ''}</span></div>`; }).join(''))
-    + (ser.length > 1 ? sec('Net worth over time', chart('line', ser.map(x => ({ l: C.fmtYm(x.ym, true), t: C.fmtYm(x.ym), v: x.net })))) : '')
-    + (cur.expense ? sec('Where money went', rankBars(topCats(cur.byCat, 5), cur.expense, 'catTx')) : '')
-    + sec('Recent records', recent.length ? recent.map(t => txRow(t)).join('') : empty('Records you add appear here.', 'add', 'Add a record'), ['All records', 'records'])
+  const w = C.worth(S, bal(), U.who), ym = curYm(), g = C.range(ym, S.settings.start), cur = C.sum(S, g.start, now, U.who), ser = C.worthSeries(S, 2, now, U.who), before = ser.length > 1 ? ser[0].net : null, up = before != null && w.net - before;
+  const cover = `<div class="cover"><button class="cv" data-a="go" data-r="accounts"><span class="lab">Net worth${U.who === 'all' ? '' : `, ${esc(names()[U.who])}`}</span><span class="big n">${mr(w.net)}</span><span class="two"><span>Own <b>${mr(w.assets)}</b></span><span>Owe <b>${mr(w.debts)}</b></span>${up ? `<span>${up > 0 ? 'Up' : 'Down'} <b>${mr(Math.abs(up))}</b> this month</span>` : ''}</span></button></div>`;
+  const todo = [[!S.accounts.length, 'Add your accounts', 'newAcct', {}], [!S.sched.some(r => r.type === 'income'), 'Schedule your salary', 'newSched', { type: 'income' }], [!S.sched.some(r => r.type !== 'income'), 'Schedule a bill or instalment', 'newSched', { type: 'expense' }], [!S.budgets.length, 'Set a monthly limit', 'limit', {}], [!S.goals.length, 'Start a savings goal', 'newGoal', {}]], open = todo.filter(x => x[0]);
+  const first = !S.settings.dismissed.todo && open.length ? `<section class="sec"><div class="hd"><h2>Next step</h2><button data-a="dismiss" data-k="todo">Hide</button></div>${row({ t: open[0][1], s: `Step ${todo.length - open.length + 1} of ${todo.length}`, a: open[0][2], d: open[0][3] })}</section>` : '';
+  const at = attention(), few = U.all ? at : at.slice(0, 2), bud = C.budget(S, ym), over = bud.rows.filter(r => r.left < 0).length, goals = C.liveGoals(S), saved = goals.reduce((t, q) => t + C.goal(S, q, now, bal()).saved, 0), cond = C.condition(S, now, U.who, bal());
+  const plans = S.plans.filter(p => p.status === 'open').sort((a, b) => (a.start || '9') < (b.start || '9') ? -1 : 1), np = plans.find(p => !p.start || (p.end || p.start) >= now) || plans[0], T = bud.total;
+  const recent = sortTx(S.tx.filter(t => U.who === 'all' || (t.who || 'me') === U.who)).slice(0, 3);
+  const h = `<div class="grid">` + freeBlock(U.who) + first
+    + (at.length ? `<section class="sec"><div class="hd"><h2>Needs attention</h2>${at.length > 2 ? `<button data-a="allAlerts">${U.all ? 'Show fewer' : `Show all ${at.length}`}</button>` : ''}</div>${few.map(alertRow).join('')}</section>` : '')
+    + sec(S.settings.start > 1 ? 'This budget month' : `${C.fmtYm(ym)} so far`, `<div class="figs"><div>Received<b>${mr(cur.income)}</b></div><div>Spent<b>${mr(cur.expense)}</b></div><div>Kept<b class="${cur.kept < 0 ? 'bad' : ''}">${mr(cur.kept)}</b></div></div>`, ['Reports', 'reports'])
+    + sec('Overview',
+      row({ t: 'Budget', meter: bud.rows.length ? meter(T.avail > 0 ? T.spent / T.avail : 1, { c: T.left < 0 ? 'over' : '', tick: pace(ym) }) : '', s: bud.rows.length ? (over ? `${over} of ${plural(bud.rows.length, 'limit')} over` : 'All limits on track') : 'Set monthly limits', sc: over ? 'bad' : '', v: bud.rows.length ? mr(Math.abs(T.left)) : null, vs: bud.rows.length ? (T.left < 0 ? 'over' : 'left') : '', vc: T.left < 0 ? 'bad' : '', a: 'go', d: { r: 'budget' } })
+      + row({ t: 'Savings', s: goals.length ? `${plural(goals.length, 'goal')}` : 'Set money aside for a goal', v: goals.length ? mr(saved) : null, a: 'go', d: { r: 'goals:save' } })
+      + row({ t: 'Plans', s: np ? `${np.name}${np.start ? ', ' + (C.plan(S, np, now).phase === 'now' ? 'happening now' : when(np.start)) : ''}` : 'Trips, gifts and big purchases', v: plans.length ? String(plans.length) : null, a: 'go', d: { r: 'goals:plans' } })
+      + row({ t: 'Financial condition', s: gradeLine(cond.list), a: 'go', d: { r: 'condition' } }))
+    + sec('Recent', recent.length ? recent.map(t => txRow(t)).join('') : empty('Records you add appear here.', 'add', 'Add a record'), ['All records', 'records'])
     + '</div>';
   return { t: 'Khata', cover, h };
 };
-const planRow = p => { const x = C.plan(S, p, now), over = x.set && x.left < 0; return row({ t: p.name, meter: x.set ? meter(x.budget ? x.spent / x.budget : 0, { c: over ? 'over' : '' }) : '', s: [p.start ? (x.phase === 'now' ? 'Happening now' : `${dt(p.start)}, ${when(p.start)}`) : 'No date', x.set ? `${m(x.spent, p.cur, { round: true })} of ${m(x.budget, p.cur, { round: true })} spent` : 'no budget yet'].join('. '), v: x.set ? m(Math.abs(x.left), p.cur, { round: true }) : '', vs: x.set ? (over ? 'over' : 'left') : '', vc: over ? 'bad' : '', a: 'go', d: { r: 'plan/' + p.id } }); };
+P.condition = () => {
+  const c = C.condition(S, now, U.who, bal()), ser = C.worthSeries(S, 12, now, U.who);
+  return { t: 'Financial condition', up: 'more', who: 1, h: sec(gradeLine(c.list), `<p class="lead">${c.months ? (c.partial ? 'From this month so far.' : `From your last ${plural(c.months, 'finished month')}.`) : 'Fills in as you add records.'}</p>` + c.list.map(q => { const g = GRADE[q.g]; return `<div class="row"><span class="t"><b>${q.name}</b><small>${q.tip}</small></span><span class="v"><b>${q.v == null ? 'No data' : q.text || (q.k === 'cover' ? q.v.toFixed(1) : pc(q.v))}</b>${g ? `<small class="${g[1]}">${g[0]}</small>` : ''}</span></div>`; }).join(''))
+    + (ser.length > 1 ? sec('Net worth over time', chart('line', ser.map(x => ({ l: C.fmtYm(x.ym, true), t: C.fmtYm(x.ym), v: x.net }))), ['Reports', 'reports']) : '') };
+};
+/* A plan's figures in the currency chosen on its screen: its own, or the main one. */
+const planView = p => (p.cur !== B() && p.show === B() ? (v, base) => mr(base) : v => m(v, p.cur, { round: true }));
+const planRow = p => { const x = C.plan(S, p, now), over = x.set && x.left < 0, V = planView(p); return row({ t: p.name, meter: x.set ? meter(x.budget ? x.spent / x.budget : 0, { c: over ? 'over' : '' }) : '', s: [p.start ? (x.phase === 'now' ? 'Happening now' : `${dt(p.start)}, ${when(p.start)}`) : 'No date', x.set ? `${V(x.spent, x.spentBase)} of ${V(x.budget, x.budgetBase)} spent` : 'no budget yet'].join('. '), v: x.set ? V(Math.abs(x.left), Math.abs(x.leftBase)) : '', vs: x.set ? (over ? 'over' : 'left') : '', vc: over ? 'bad' : '', a: 'go', d: { r: 'plan/' + p.id } }); };
 
 P.records = () => {
   const f = U.f, ym = U.ym || curYm(), g = C.range(ym, S.settings.start), q = U.q.trim().toLowerCase(), any = q || Object.values(f).some(Boolean), wide = q || f.plan;
@@ -949,13 +1063,13 @@ P.goal = id => {
 
 P.plan = id => {
   const p = S.plans.find(x => x.id === id); if (!p) return { t: 'Plan', h: empty('This plan was deleted.'), up: 'goals:plans' };
-  const x = C.plan(S, p, now), g = S.goals.find(q => q.id === p.goal), gs = g ? C.goal(S, g, now, bal()) : null, mm = v => m(v, p.cur, { round: true }), foreign = p.cur !== B(), over = x.left < 0, buy = p.kind === 'buy', bought = S.tx.some(t => t.plan === id && t.bought);
-  const headline = x.set ? `<div class="lead">${buy && !x.spent ? 'Total price' : over ? 'Over budget by' : 'Left of the budget'}</div><div class="free ${over ? 'bad' : ''}">${mm(buy && !x.spent ? x.budget : Math.abs(x.left))}</div>${buy && !x.spent ? '' : meter(x.budget ? x.spent / x.budget : 0, { c: over ? 'over' : '' }) + `<p class="note">${mm(x.spent)} spent of ${mm(x.budget)}.${foreign && C.rate(S, p.cur) ? ` The budget is about ${mr(x.budgetBase)}.` : ''}</p>`}` : `<div class="lead">Budget</div><div class="free">Not set</div><p class="note">Enter a total, or give the lines below amounts and they add up for you.</p>`;
+  const x = C.plan(S, p, now), g = S.goals.find(q => q.id === p.goal), gs = g ? C.goal(S, g, now, bal()) : null, mm = planView(p), foreign = p.cur !== B(), base = foreign && p.show === B(), over = x.left < 0, buy = p.kind === 'buy', bought = S.tx.some(t => t.plan === id && t.bought);
+  const headline = x.set ? `<div class="lead">${buy && !x.spent ? 'Total price' : over ? 'Over budget by' : 'Left of the budget'}</div><div class="free ${over ? 'bad' : ''}">${buy && !x.spent ? mm(x.budget, x.budgetBase) : mm(Math.abs(x.left), Math.abs(x.leftBase))}</div>${buy && !x.spent ? '' : meter(x.budget ? x.spent / x.budget : 0, { c: over ? 'over' : '' }) + `<p class="note">${mm(x.spent, x.spentBase)} spent of ${mm(x.budget, x.budgetBase)}.</p>`}` : `<div class="lead">Budget</div><div class="free">Not set</div><p class="note">Enter a total, or give the lines below amounts and they add up for you.</p>`;
   const kindN = { gift: 'person or gift', trip: 'line', event: 'line', buy: 'cost' }[p.kind];
-  return { t: p.name, up: 'goals:plans', act: ['Edit', 'editPlan', { id }], h: `<section class="sec">${headline}${p.start ? `<p class="lead">${p.kind === 'buy' ? 'Target date ' : ''}${C.fmtDate(p.start, true)}${p.end && p.end !== p.start ? ` to ${C.fmtDate(p.end, true)}` : ''}${p.status === 'open' ? `, ${x.phase === 'now' ? 'happening now' : when(p.start)}` : ''}</p>` : ''}${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
+  return { t: p.name, up: 'goals:plans', act: ['Edit', 'editPlan', { id }], h: `<section class="sec">${foreign ? `<div class="seg curp right" role="group" aria-label="Show amounts in">${[B(), p.cur].map(c => `<button class="${(base ? B() : p.cur) === c ? 'on' : ''}" aria-pressed="${(base ? B() : p.cur) === c}" data-a="planCur" data-id="${id}" data-k="${c}">${c}</button>`).join('')}</div>` : ''}${headline}${p.start ? `<p class="lead">${p.kind === 'buy' ? 'Target date ' : ''}${C.fmtDate(p.start, true)}${p.end && p.end !== p.start ? ` to ${C.fmtDate(p.end, true)}` : ''}${p.status === 'open' ? `, ${x.phase === 'now' ? 'happening now' : when(p.start)}` : ''}</p>` : ''}${p.note ? `<p class="note">${esc(p.note)}</p>` : ''}
     <div class="btns">${p.status === 'open' ? (bought ? `<button class="btn" data-a="endPlan" data-id="${id}">Finish this plan</button><button class="btn alt" data-a="add" data-plan="${id}">Add a cost</button>` : buy ? `<button class="btn" data-a="buyIt" data-id="${id}">Record the purchase</button><button class="btn alt" data-a="add" data-plan="${id}">Add a cost</button>` : `<button class="btn" data-a="add" data-plan="${id}">Add spending</button>`) : ''}</div></section>`
-    + (x.perDay && p.kind === 'trip' && x.set ? sec('Daily allowance', `<div class="figs"><div>Days<b>${x.length}</b></div><div>${x.phase === 'now' ? 'Left a day' : 'A day'}<b>${mm(x.perDay)}</b></div><div></div></div><p class="note">${x.phase === 'now' ? 'What is left, divided by the days that remain.' : 'The whole budget divided by the days, prepaid costs included.'}</p>`) : '')
-    + sec(buy ? 'What it will cost' : 'Budget lines', p.items.map(i => { const a = x.items[i.id] || 0, o = i.planned && a > i.planned; return row({ t: i.name, s: [i.done ? (p.kind === 'gift' ? 'Bought' : 'Paid') : '', a ? `${mm(a)} spent` : '', i.note].filter(Boolean).join('. '), sc: o ? 'bad' : i.done ? 'good' : '', v: i.planned ? mm(i.planned) : 'Set', vc: i.planned ? '' : 'soft', a: 'item', d: { id, item: i.id }, plain: 1 }); }).join('') + (x.planned ? row({ t: 'All lines', s: x.over ? `${mm(x.over)} above the total budget` : '', sc: 'bad', v: mm(x.planned), c: 'total' }) : '') + `<div class="btns"><button class="btn alt sm" data-a="item" data-id="${id}">Add a ${kindN}</button></div>`)
+    + (x.perDay && p.kind === 'trip' && x.set ? sec('Daily allowance', `<div class="figs"><div>Days<b>${x.length}</b></div><div>${x.phase === 'now' ? 'Left a day' : 'A day'}<b>${mm(x.perDay, x.perDayBase)}</b></div><div></div></div><p class="note">${x.phase === 'now' ? 'What is left, divided by the days that remain.' : 'The whole budget divided by the days, prepaid costs included.'}</p>`) : '')
+    + sec(buy ? 'What it will cost' : 'Budget lines', p.items.map(i => { const a = x.items[i.id] || 0, ab = x.itemsBase[i.id] || 0, [q, qb] = x.lines[i.id], o = i.planned && ab > qb; return row({ t: i.name, s: [i.done ? (p.kind === 'gift' ? 'Bought' : 'Paid') : '', a ? `${mm(a, ab)} spent` : '', i.note].filter(Boolean).join('. '), sc: o ? 'bad' : i.done ? 'good' : '', v: i.planned ? mm(q, qb) : 'Set', vc: i.planned ? '' : 'soft', a: 'item', d: { id, item: i.id }, plain: 1 }); }).join('') + (x.planned ? row({ t: 'All lines', s: x.over ? `${mm(x.over, x.overBase)} above the total budget` : '', sc: 'bad', v: mm(x.planned, x.plannedBase), c: 'total' }) : '') + `<div class="btns"><button class="btn alt sm" data-a="item" data-id="${id}">Add a ${kindN}</button></div>`)
     + (buy && !bought && p.status === 'open' ? buyBlock(p, x, gs) : '')
     + sec('Savings for this', gs ? goalRow(g, buy) + (x.set ? `<p class="note">${gs.saved + x.spentBase >= x.budgetBase ? 'Savings and spending so far cover the budget.' : `${mr(x.budgetBase - x.spentBase - gs.saved)} still to find.`}</p>` : '') : empty('Set money aside for this plan so it is ready in time.', 'newGoal', 'Start saving for it', { plan: id }))
     + (() => { const l = S.tx.filter(t => t.plan === id); return l.length ? sec('Spending', txList(l)) : ''; })()
@@ -974,7 +1088,7 @@ function buyBlock(p, x, gs) {
     + sec('If you give it more time', `<table><tr><th>Time</th><th>Price then</th><th>Save a month</th></tr>${opts.map(o => `<tr><td>${o[0] / 12} ${o[0] === 12 ? 'year' : 'years'}</td><td>${mr(near(C.priceAt(price, b.grow || 0, o[0]), 100000))}</td><td>${mr(Math.ceil(o[1] / 10000) * 10000)}</td></tr>`).join('')}</table>${row({ t: 'Assumptions', s: `Price rises ${b.grow || 0}% a year. Savings earn ${b.earn || 0}% a year.`, a: 'assume', d: { id: p.id } })}`);
 }
 
-P.more = () => ({ t: 'More', h: sec('Money', [['Accounts', `${plural(accts().length, 'account')}, net ${mr(C.worth(S, bal()).net)}`, 'accounts'], ['Scheduled', schedSub(), 'schedule'], ['Reports', 'Income, spending, household, net worth', 'reports']].map(x => row({ t: x[0], s: x[1], a: 'go', d: { r: x[2] } })).join('')) + sec('Setup', [['Categories', 'Rename, add or hide', 'cats'], ['Savings areas', S.areas.slice(0, 4).map(a => a.name).join(', ') + ' and more', 'areas'], ['Settings', 'Names, budget month, currencies, passcode', 'settings']].map(x => row({ t: x[0], s: x[1], a: 'go', d: { r: x[2] } })).join('')) + sec('Safety and help', [['Backup and restore', S.settings.backupAt ? `Last saved ${when(S.settings.backupAt)}` : 'No backup saved yet', 'data'], ['Help', 'How Khata works', 'help']].map(x => row({ t: x[0], s: x[1], a: 'go', d: { r: x[2] } })).join('')) });
+P.more = () => ({ t: 'More', h: sec('Money', [['Accounts', `${plural(accts().length, 'account')}, net ${mr(C.worth(S, bal()).net)}`, 'accounts'], ['Scheduled', schedSub(), 'schedule'], ['Reports', 'Income, spending, household, net worth', 'reports'], ['Financial condition', gradeLine(C.condition(S, now, 'all', bal()).list), 'condition']].map(x => row({ t: x[0], s: x[1], a: 'go', d: { r: x[2] } })).join('')) + sec('Setup', [['Categories', 'Rename, add or hide', 'cats'], ['Savings areas', S.areas.slice(0, 4).map(a => a.name).join(', ') + ' and more', 'areas'], ['Settings', 'Names, budget month, currencies, passcode', 'settings']].map(x => row({ t: x[0], s: x[1], a: 'go', d: { r: x[2] } })).join('')) + sec('Safety and help', [['Backup and restore', S.settings.backupAt ? `Last saved ${when(S.settings.backupAt)}` : 'No backup saved yet', 'data'], ['Help', 'How Khata works', 'help']].map(x => row({ t: x[0], s: x[1], a: 'go', d: { r: x[2] } })).join('')) });
 const schedSub = () => { const n = S.sched.filter(r => !r.done).length; return n ? plural(n, 'scheduled item') : 'Bills, salary and instalments'; };
 
 P.accounts = () => {
@@ -982,11 +1096,11 @@ P.accounts = () => {
   const order = ['Cash and bank', 'Deposits', 'Investments', 'Things I own', 'Owed to me', 'Credit cards', 'Loans'];
   return { t: 'Accounts', up: 'more', h: (accts().length ? order.filter(k => gr[k]).map(k => sec(k, gr[k].map(a => acctRow(a)).join('') + (gr[k].length > 1 ? row({ t: 'Together', v: mr(Math.abs(gr[k].reduce((t, a) => t + C.toBase(S, b.get(a.id), a.cur), 0))), c: 'total' }) : ''))).join('') + sec('Net worth', row({ t: 'You own', v: mr(w.assets) }) + row({ t: 'You owe', v: mr(-w.debts) }) + row({ t: 'Net worth', v: mr(w.net), c: 'total' })) : empty('Add the places your money sits: cash, bank, bKash, deposits, loans.')) + '<div class="btns"><button class="btn" data-a="newAcct">Add an account</button></div>' + (gone.length ? sec('Hidden', gone.map(a => acctRow(a)).join('')) : '') };
 };
-const acctRow = a => { const v = bal().get(a.id) || 0, d = C.isDebt(a.type); return row({ t: a.name, s: [C.TYPES[a.type].n === a.name ? '' : C.TYPES[a.type].n, a.who !== 'me' ? names()[a.who] : '', a.skip ? 'left out of net worth' : '', a.until ? `${{ dps: 'matures', fdr: 'matures' }[a.type] || 'due'} ${C.fmtDate(a.until, true)}` : ''].filter(Boolean).join(', '), v: m(d ? -v : v, a.cur, { round: true }), vs: a.cur !== B() ? mr(C.toBase(S, d ? -v : v, a.cur)) : d ? 'owed' : '', a: 'go', d: { r: 'account/' + a.id } }); };
+const acctRow = a => { const v = bal().get(a.id) || 0, d = C.isDebt(a.type), L = C.lender(a); return row({ t: a.name, s: [L ? (a.type === 'lent' ? `With ${L}` : `Loaned from ${L}`) : C.TYPES[a.type].n === a.name ? '' : C.TYPES[a.type].n, a.who !== 'me' ? names()[a.who] : '', a.skip ? 'left out of net worth' : '', a.until ? `${{ dps: 'matures', fdr: 'matures' }[a.type] || 'due'} ${C.fmtDate(a.until, true)}` : ''].filter(Boolean).join(', '), v: m(d ? -v : v, a.cur, { round: true }), vs: a.cur !== B() ? mr(C.toBase(S, d ? -v : v, a.cur)) : d ? 'owed' : '', a: 'go', d: { r: 'account/' + a.id } }); };
 P.account = id => {
   const a = C.acct(S, id); if (!a) return { t: 'Account', h: empty('This account was deleted.'), up: 'accounts' };
   const v = bal().get(id) || 0, d = C.isDebt(a.type), T = C.TYPES[a.type], mk = C.earmarks(S).get(id) || 0, pay = d && a.emi ? C.payoff(-v, a.rate || 0, a.emi) : null, l = S.tx.filter(t => t.acct === id || t.to === id);
-  const det = [mk > 0 && row({ t: 'Set aside for goals', v: mr(mk) }), mk > 0 && row({ t: 'Not set aside', v: mr(C.toBase(S, v, a.cur) - mk) }), a.limit && row({ t: 'Credit limit', s: `${pc(Math.max(0, -v) / a.limit)} used`, v: m(a.limit, a.cur) }), a.rate && row({ t: 'Interest rate', v: a.rate + '%' }), a.emi && row({ t: a.type === 'dps' ? 'Monthly deposit' : 'Instalment', v: m(a.emi, a.cur) }), a.due && row({ t: 'Payment day', v: `Day ${a.due}` }), a.until && row({ t: T.group === 'Deposits' ? 'Matures' : 'Due', s: when(a.until), v: C.fmtDate(a.until, true) }), a.matures && row({ t: 'Value at maturity', s: v > 0 && a.matures > v ? `${m(a.matures - v, a.cur, { round: true })} above today` : '', v: m(a.matures, a.cur) }),
+  const L = C.lender(a), det = [L && row({ t: a.type === 'lent' ? 'Who has it' : 'Loaned from', v: L }), mk > 0 && row({ t: 'Set aside for goals', v: mr(mk) }), mk > 0 && row({ t: 'Not set aside', v: mr(C.toBase(S, v, a.cur) - mk) }), a.limit && row({ t: 'Credit limit', s: `${pc(Math.max(0, -v) / a.limit)} used`, v: m(a.limit, a.cur) }), a.rate && row({ t: 'Interest rate', v: a.rate + '%' }), a.emi && row({ t: a.type === 'dps' ? 'Monthly deposit' : 'Instalment', v: m(a.emi, a.cur) }), a.due && row({ t: 'Payment day', v: `Day ${a.due}` }), a.until && row({ t: T.group === 'Deposits' ? 'Matures' : 'Due', s: when(a.until), v: C.fmtDate(a.until, true) }), a.matures && row({ t: 'Value at maturity', s: v > 0 && a.matures > v ? `${m(a.matures - v, a.cur, { round: true })} above today` : '', v: m(a.matures, a.cur) }),
     d && a.emi && v < 0 && row({ t: 'Paid off', s: pay ? `${plural(pay.months, 'payment')} left, ${m(pay.interest, a.cur, { round: true })} interest` : 'The instalment is below the monthly interest.', sc: pay ? '' : 'bad', v: pay ? C.fmtYm(C.ymAdd(now.slice(0, 7), pay.months)) : 'Never' }), row({ t: 'Starting balance', s: `On ${C.fmtDate(a.from, true)}`, v: m(d ? -a.opening : a.opening, a.cur) })].filter(Boolean).join('');
   return { t: a.name, up: 'accounts', act: ['Edit', 'editAcct', { id }], h: `<section class="sec"><div class="lead">${T.n}${d ? ', amount owed' : ''}</div><div class="free">${m(d ? -v : v, a.cur)}</div>${a.cur !== B() ? `<p class="note">About ${mr(C.toBase(S, d ? -v : v, a.cur))}</p>` : ''}${a.type === 'card' && a.limit ? meter(Math.max(0, -v) / a.limit) : ''}<div class="btns">${d ? `<button class="btn" data-a="pay" data-id="${id}">Record a payment</button>` : ''}<button class="btn ${d ? 'alt' : ''}" data-a="setBal" data-id="${id}">${T.value ? 'Update value' : 'Set actual balance'}</button></div></section>` + sec('Details', det + (a.note ? `<p class="note">${esc(a.note)}</p>` : '')) + (l.length ? sec('Records', txList(l, id, U.n)) : '')
     + `<div class="btns"><button class="btn alt" data-a="hideAcct" data-id="${id}">${a.gone ? 'Show account again' : 'Hide account'}</button>${l.length ? '' : `<button class="btn red" data-a="delAcct" data-id="${id}">Delete account</button>`}</div>` };
@@ -1001,13 +1115,13 @@ P.schedule = () => {
 
 P.reports = () => {
   const N = U.rep, ym = curYm(), ms = Array.from({ length: N }, (_, i) => C.ymAdd(ym, i - N + 1)).map(k => Object.assign({ ym: k }, C.month(S, k, U.who))), from = ms.findIndex(x => x.count), L = from < 0 ? [] : ms.slice(from);
-  const all = C.sum(S, C.range(ms[0].ym, S.settings.start).start, now, U.who), ser = C.worthSeries(S, N, now, U.who), tb = U.table;
-  const head = `<div class="seg" style="margin-top:14px">${[[3, '3 months'], [6, '6 months'], [12, '12 months']].map(x => `<button class="${N === x[0] ? 'on' : ''}" aria-pressed="${N === x[0]}" data-a="rep" data-n="${x[0]}">${x[1]}</button>`).join('')}</div>`;
+  const all = C.sum(S, C.range(ms[0].ym, S.settings.start).start, now, U.who), ser = C.worthSeries(S, N === 1 ? 6 : N, now, U.who), tb = U.table, pr = C.range(C.ymAdd(ym, -1), S.settings.start), same = N === 1 && C.sum(S, pr.start, C.addDays(pr.start, Math.min(C.daysBetween(C.range(ym, S.settings.start).start, now), C.daysBetween(pr.start, pr.end))), U.who).expense, dif = all.expense - same;
+  const head = `<div class="seg" style="margin-top:14px">${[[1, 'This month'], [3, '3 months'], [6, '6 months'], [12, '12 months']].map(x => `<button class="${N === x[0] ? 'on' : ''}" aria-pressed="${N === x[0]}" data-a="rep" data-n="${x[0]}">${x[1]}</button>`).join('')}</div>`;
   if (!L.length) return { t: 'Reports', up: 'more', who: 1, h: head + empty('Reports fill in once you have records.', 'add', 'Add a record') };
   const whoRows = [['me', names().me], ['spouse', names().spouse], ['joint', 'Joint']];
   return { t: 'Reports', up: 'more', who: 1, h: head + `<label class="tog"><span>Show charts as tables</span><input type="checkbox" role="switch" id="tbl"${tb ? ' checked' : ''}></label>`
-    + sec('Income and spending', `<div class="figs"><div>Received<b>${mr(all.income)}</b></div><div>Spent<b>${mr(all.expense)}</b></div><div>Kept<b class="${all.kept < 0 ? 'bad' : ''}">${mr(all.kept)}</b></div></div>` + (tb ? `<div class="scroll"><table><tr><th>Month</th><th>Received</th><th>Spent</th><th>Kept</th></tr>${L.map(x => `<tr><td>${C.fmtYm(x.ym)}</td><td>${mr(x.income)}</td><td>${mr(x.expense)}</td><td>${mr(x.kept)}</td></tr>`).join('')}</table></div>` : chart('bars', L.map(x => ({ l: C.fmtYm(x.ym, true), t: C.fmtYm(x.ym), a: x.income, b: x.expense })), 210) + '<div class="keys" style="margin-top:6px"><span><i class="sw c1"></i>Received</span><span><i class="sw c2"></i>Spent</span></div>'))
-    + `<div class="grid">` + sec('Spending by category', rankBars(topCats(all.byCat, tb ? 99 : 9), all.expense, null)) + (Object.keys(all.byCatIn).length ? sec('Income by source', rankBars(topCats(all.byCatIn, 9), all.income, null)) : '')
+    + sec('Income and spending', `<div class="figs"><div>Received<b>${mr(all.income)}</b></div><div>Spent<b>${mr(all.expense)}</b></div><div>Kept<b class="${all.kept < 0 ? 'bad' : ''}">${mr(all.kept)}</b></div></div>` + (same ? `<p class="lead">${dif === 0 ? 'Spending matches' : `Spending is ${mr(Math.abs(dif))} ${dif > 0 ? 'higher' : 'lower'} than`} at this point last month.</p>` : '') + (N === 1 && !tb ? '' : tb ? `<div class="scroll"><table><tr><th>Month</th><th>Received</th><th>Spent</th><th>Kept</th></tr>${L.map(x => `<tr><td>${C.fmtYm(x.ym)}</td><td>${mr(x.income)}</td><td>${mr(x.expense)}</td><td>${mr(x.kept)}</td></tr>`).join('')}</table></div>` : chart('bars', L.map(x => ({ l: C.fmtYm(x.ym, true), t: C.fmtYm(x.ym), a: x.income, b: x.expense })), 210) + '<div class="keys" style="margin-top:6px"><span><i class="sw c1"></i>Received</span><span><i class="sw c2"></i>Spent</span></div>'))
+    + `<div class="grid">` + sec('Spending by category', rankBars(topCats(all.byCat, tb ? 99 : 9), all.expense, N === 1 ? 'catTx' : null)) + (Object.keys(all.byCatIn).length ? sec('Income by source', rankBars(topCats(all.byCatIn, 9), all.income, null)) : '')
     + (U.who === 'all' && (all.byWho.spouse || all.byWho.joint) ? sec('Household', `<table><tr><th>For</th><th>Received</th><th>Spent</th><th>Share</th></tr>${whoRows.map(w => `<tr><td>${esc(w[1])}</td><td>${mr(all.byWhoIn[w[0]])}</td><td>${mr(all.byWho[w[0]])}</td><td>${all.expense ? pc(all.byWho[w[0]] / all.expense) : ''}</td></tr>`).join('')}</table>`) : '')
     + (all.special ? sec('Usual and special spending', row({ t: 'Usual', v: mr(all.expense - all.special) }) + row({ t: 'Trips, gifts and plans', s: 'Kept outside monthly limits', v: mr(all.special) })) : '') + '</div>'
     + (ser.length ? sec('Net worth', tb || ser.length < 2 ? `<div class="scroll"><table><tr><th>End of</th><th>Own</th><th>Owe</th><th>Net</th></tr>${ser.map(x => `<tr><td>${C.fmtYm(x.ym)}</td><td>${mr(x.assets)}</td><td>${mr(x.debts)}</td><td>${mr(x.net)}</td></tr>`).join('')}</table></div>` : chart('line', ser.map(x => ({ l: C.fmtYm(x.ym, true), t: C.fmtYm(x.ym), v: x.net })))) : '')
@@ -1036,6 +1150,8 @@ P.help = () => ({ t: 'Help', up: 'more', h: `<div class="help">${[
   ['Trips, gifts and purchases', 'Each plan has its own budget and lines. Spending tagged to a plan stays outside monthly limits unless you change that in the plan. If the plan has its own savings, the spending comes out of them.'],
   ['Older spending', 'You can enter spending from before an account\u2019s start date. It counts in budgets and reports. The balance stays as you entered it, because that balance already reflects it.'],
   ['Other currencies', 'Set a rate in Settings and update it when it moves. Each foreign record keeps the rate it was saved with. Balances use the latest rate.'],
+  ['Trips abroad', 'Every amount for a trip can be typed in taka or in the currency used there: tap BDT or USD beside the field. An amount typed in taka stays exact in taka when the rate changes. The switch at the top of the plan shows all its figures in either one.'],
+  ['Loans', 'Choose who the loan came from: a bank, family, a friend, your employer or another lender. If the money came into one of your accounts, say so and Khata records that too.'],
   ['Where the data is', 'On this device only. The app is blocked from sending records anywhere. Deleting the Home Screen icon deletes the records with it, so save a backup first.'],
   ['Mistakes', 'Every change offers Undo for a few seconds. For anything older, open Backup and restore and pick an automatic copy.']].map(x => `<h3>${x[0]}</h3><p>${x[1]}</p>`).join('')}</div>` });
 
@@ -1061,6 +1177,7 @@ function render() {
   const tab = TABS.includes(name) ? name : name === 'goal' || name === 'plan' ? 'goals' : 'more';
   document.body.classList.toggle('bare', !!pg.bare);
   $('#foot').innerHTML = pg.bare ? '' : `<nav class="tabs" aria-label="Main">${TAB.map(t => `<button data-a="tab" data-r="${t[0]}" class="${tab === t[0] ? 'on' : ''}"${tab === t[0] ? ' aria-current="page"' : ''}>${ic(t[2])}${t[1]}</button>`).join('')}</nav>${['home', 'records', 'account', 'budget'].includes(name) ? `<button class="add" data-a="add"${name === 'account' ? ` data-acct="${esc(id)}"` : ''}>${ic('plus')}<span>Add</span></button>` : ''}`;
+  if (!$('#kbd').innerHTML) $('#kbd').innerHTML = ic('kbd') + 'Hide keyboard';
   $$('[data-c]').forEach(drawChart); if (pg.after) pg.after();
   document.title = pg.t === 'Khata' ? 'Khata' : `${pg.t}, Khata`;
 }
@@ -1070,7 +1187,7 @@ function example(today) {
   const s = C.blank(), st = s.settings, k = n => n * 100, ago = n => C.addDays(today, -n), ym = today.slice(0, 7); let r = 7; const rnd = () => (r = (r * 16807) % 2147483647) / 2147483647;
   Object.assign(st, { setup: true, example: true, me: 'Rafi', spouse: 'Nila', rates: { USD: 120 }, rateDates: { USD: today } });
   const cat = n => s.categories.find(c => c.name === n).id, begin = C.ymAdd(ym, -6) + '-01', ac = (id, type, name, v, o) => s.accounts.push(Object.assign({ id, type, name, cur: 'BDT', opening: k(v), from: begin, who: 'me' }, o));
-  ac('a1', 'cash', 'Cash', 6000); ac('a2', 'bank', 'Bank savings', 145000); ac('a3', 'wallet', 'bKash', 3500); ac('a4', 'bank', 'Joint account', 60000, { who: 'joint' }); ac('a5', 'dps', 'DPS', 90000, { rate: 8, emi: k(5000), until: C.addMonths(today, 30), matures: k(320000) }); ac('a6', 'gold', 'Gold', 210000, { who: 'spouse' }); ac('a7', 'card', 'Credit card', 0, { limit: k(100000), due: 20 }); ac('a8', 'loan', 'Laptop loan', -48000, { rate: 11, emi: k(4500) }); ac('a9', 'bank', 'Nila bank', 38000, { who: 'spouse' });
+  ac('a1', 'cash', 'Cash', 6000); ac('a2', 'bank', 'Bank savings', 145000); ac('a3', 'wallet', 'bKash', 3500); ac('a4', 'bank', 'Joint account', 60000, { who: 'joint' }); ac('a5', 'dps', 'DPS', 90000, { rate: 8, emi: k(5000), until: C.addMonths(today, 30), matures: k(320000) }); ac('a6', 'gold', 'Gold', 210000, { who: 'spouse' }); ac('a7', 'card', 'Credit card', 0, { limit: k(100000), due: 20 }); ac('a8', 'loan', 'Laptop loan', -48000, { rate: 11, emi: k(4500), src: 'employer', lender: 'Office fund' }); ac('a9', 'bank', 'Nila bank', 38000, { who: 'spouse' });
   let n = 0; const tx = (date, type, acct, amount, o) => { if (date <= today) s.tx.push(Object.assign({ id: 'e' + ++n, date, type, acct, amount: k(Math.round(amount)), who: 'me', at: n }, o)); };
   for (let i = 6; i >= 0; i--) {
     const m = C.ymAdd(ym, -i), d = x => `${m}-${String(x).padStart(2, '0')}`;
@@ -1100,7 +1217,9 @@ const okDate = (d, future) => !C.isDate(d) ? 'Pick a date.' : !future && d > now
 const money = (v, what = 'an amount above zero') => { const x = C.toMinor(v); return x > 0 ? x : null; };
 const optMoney = v => (String(v == null ? '' : v).trim() === '' ? 0 : C.toMinor(v));
 const pct = v => { const x = parseFloat(String(v || '0').replace(',', '.')); return Number.isFinite(x) && x >= 0 && x <= 100 ? x : null; };
-const curList = () => [...new Set([B(), ...Object.keys(S.settings.rates)])];
+const curList = (...first) => [...new Set([...first.filter(Boolean), B(), ...Object.keys(S.settings.rates)])].filter(c => c === B() || C.rate(S, c));
+const inCur = (v, from, to) => (from === to ? v : C.fromBase(S, C.toBase(S, v, from), to)); // converts at the saved rate
+const about = (v, from, to) => (v && from !== to && C.rate(S, from) && C.rate(S, to) ? `About ${m(inCur(v, from, to), to)} at ${C.rate(S, from === B() ? to : from)} ${B()} for 1 ${from === B() ? to : from}.` : '');
 const needRate = (d, f = 'cur') => d[f] && d[f] !== B() && !C.rate(S, d[f]);
 const setRate = (cur, v) => { S.settings.rates[cur] = v; S.settings.rateDates = Object.assign({}, S.settings.rateDates, { [cur]: now }); };
 const readRate = v => { const x = parseFloat(String(v || '').replace(/,/g, '')); return x > 0 && x < 1e6 ? x : null; };
@@ -1108,7 +1227,8 @@ const readRate = v => { const x = parseFloat(String(v || '').replace(/,/g, ''));
 A.go = d => { U.ym = null; U.n = 60; go(d.r); };
 A.tab = d => { U.ym = null; U.n = 60; U.q = ''; U.f = {}; go(d.r, true); };
 A.back = d => goBack(d.r);
-A.close = closeSheet;
+A.close = dismiss;
+A.kbd = hideKeys;
 A.yes = () => { const f = sh.yes; closeSheet(); f(); };
 A.toastAct = () => { const f = toastF; $('#toast').innerHTML = ''; if (f) f(); };
 A.hide = () => quiet(() => { S.settings.hide = !S.settings.hide; });
@@ -1118,7 +1238,7 @@ A.allAlerts = () => { U.all = !U.all; render(); };
 A.dismiss = d => quiet(() => { S.settings.dismissed[d.k] = 1; });
 A.gtab = d => { U.tab = d.k; go('goals:' + d.k, true); };
 A.rep = d => { U.rep = +d.n; render(); };
-A.openFree = () => { if (route !== 'home') go('home'); const e = $('#freeHow'); if (e) { e.open = true; $('#free').scrollIntoView({ behavior: 'smooth' }); } };
+A.openFree = () => { U.freeOpen = true; if (route !== 'home') go('home'); else render(); $('#free').scrollIntoView({ block: 'center' }); };
 A.catTx = d => { U.f = { cat: d.id }; U.q = ''; go('records'); };
 A.clearFilter = () => { U.f = {}; U.q = ''; render(); };
 A.filter = () => sheet({
@@ -1133,69 +1253,74 @@ const usedCats = kind => { const n = {}; for (const t of S.tx.slice(-400)) n[t.c
 const planCat = p => { const c = p && C.cat(S, { trip: 'c15', gift: 'c14' }[p.kind]); return c && !c.gone ? c.id : ''; };
 const interestOf = (a, base) => Math.round(Math.max(0, -(bal().get(a.id) || 0)) * (a.rate || 0) / 1200);
 A.add = d => {
-  if (!accts().length) return sheet({ title: 'Add an account first', d: {}, body: () => '<p style="padding:16px 0">Each record belongs to an account, such as Cash or your bank.</p><button type="button" class="btn w" data-a="newAcct">Add an account</button>' });
+  if (!accts().length) return sheet({ title: 'Add an account first', d: {}, body: () => '<p class="say">Each record belongs to an account, such as Cash or your bank.</p>', foot: '<button type="button" class="btn" data-a="newAcct">Add an account</button>' });
   const L = S.settings.last, plan = d.plan && find('plans', d.plan), pick = i => (i && accts(a => a.id === i)[0] ? i : null);
-  txSheet({ type: 'expense', amount: '', acct: pick(d.acct) || pick(L.acct) || (accts(a => C.isLiquid(a.type))[0] || accts()[0]).id, to: '', toAmount: '', fee: '', date: now, cat: planCat(plan), who: plan ? plan.who : L.who || 'me', plan: d.plan || '', item: d.item || '', note: '', use: true });
+  txSheet({ type: 'expense', amount: '', cur: plan && plan.typed && curList().includes(plan.typed) ? plan.typed : null, picked: !!(plan && plan.typed), acct: pick(d.acct) || pick(L.acct) || (accts(a => C.isLiquid(a.type))[0] || accts()[0]).id, to: '', toAmount: '', fee: '', date: now, cat: planCat(plan), who: plan ? plan.who : L.who || 'me', plan: d.plan || '', item: d.item || '', note: '', use: true });
 };
 A.tx = d => {
   const t = find('tx', d.id); if (!t) return;
   if (t.type === 'adjust') return sheet({ title: t.note || 'Balance change', d: {}, body: () => row({ t: 'Account', v: (C.acct(S, t.acct) || {}).name }) + row({ t: 'Date', v: C.fmtDate(t.date, true) }) + row({ t: 'Change', v: m(t.amount, (C.acct(S, t.acct) || {}).cur, { plus: true }) }) + '<p class="note">This corrected the balance. It is left out of income and spending.</p>' + `<div class="btns"><button type="button" class="btn red" data-a="delTx" data-id="${t.id}">Delete</button></div>` });
   const g = t.plan && S.goals.find(x => x.moves.some(m2 => m2.tx === t.id));
-  txSheet({ id: t.id, type: t.type, amount: C.toInput(t.fx ? t.fx.amount : t.amount), cur: t.fx ? t.fx.cur : null, picked: !!t.fx, acct: t.acct, to: t.to || '', toAmount: C.toInput(t.toAmount), fee: '', date: t.date, cat: t.cat || '', who: t.who || 'me', plan: t.plan || '', item: t.item || '', note: t.note || '', use: !!g, all: true, more: !!(t.plan || t.note) });
+  txSheet({ id: t.id, type: t.type, amount: C.toInput(t.fx ? t.fx.amount : t.amount), cur: t.fx ? t.fx.cur : null, picked: !!t.fx, acct: t.acct, to: t.to || '', toAmount: C.toInput(t.toAmount), fee: '', date: t.date, cat: t.cat || '', who: t.who || 'me', plan: t.plan || '', item: t.item || '', note: t.note || '', use: !!g, all: true, more: !!(t.plan || t.note || t.who !== 'me') });
 };
 const early = d => { const a = C.acct(S, d.acct); return a && C.isDate(d.date) && d.date < a.from ? `Before ${esc(a.name)} started here (${dt(a.from)}). It counts in budgets and reports and leaves the balance as it is.` : ''; };
+const forWho = w => (w === 'joint' ? 'Joint' : `For ${names()[w]}`);
+/* What the typed amount means in the other currency: the plan's, or the account's. */
+function convNote(d) {
+  const a = C.acct(S, d.acct), cur = d.cur || a.cur, v = C.toMinor(d.amount), p = find('plans', d.plan); if (!v) return cur !== a.cur ? `Saved in ${a.cur} at ${C.rate(S, cur !== B() ? cur : a.cur)} ${B()} for 1 ${cur !== B() ? cur : a.cur}.` : '';
+  if (cur !== a.cur) return `Saved as ${m(inCur(v, cur, a.cur), a.cur)} from ${esc(a.name)}, at ${C.rate(S, cur !== B() ? cur : a.cur)} ${B()} for 1 ${cur !== B() ? cur : a.cur}.`;
+  return p && d.type === 'expense' ? about(v, cur, p.cur) : '';
+}
 function txSheet(d0) {
   sheet({
-    title: d0.id ? 'Edit record' : 'Add a record', d: d0, hints: d => ({ '#early': early(d) }), focus: d0.id ? null : 'amount',
-    on: (n, d) => { if (n === 'type') { d.cat = ''; d.all = false; if (d.type === 'transfer') d.cur = null; } if (n === 'cur') d.picked = true; if (n === 'acct') { if (!d.picked) d.cur = null; if (d.to === d.acct) d.to = ''; } if (n === 'plan') { d.item = ''; const p = find('plans', d.plan); if (p) { d.who = p.who; d.cat = d.cat || planCat(p); } } if (n === 'to' || n === 'acct') { d.interest = null; } },
+    title: d0.id ? 'Edit record' : 'Add a record', d: d0, hints: d => ({ '#early': early(d), '#conv': convNote(d) }), focus: d0.id ? null : 'amount',
+    on: (n, d) => { if (n === 'type') { d.cat = ''; d.all = false; } if (n === 'cur') d.picked = true; if (n === 'acct') { if (!d.picked) d.cur = null; if (d.to === d.acct) d.to = ''; } if (n === 'plan') { d.item = ''; const p = find('plans', d.plan); if (p) { d.who = p.who; d.cat = d.cat || planCat(p); } } if (n === 'to' || n === 'acct') { d.interest = null; } },
     body: d => {
-      const a = C.acct(S, d.acct), cur = d.cur || a.cur, to = C.acct(S, d.to), T = d.type, cl = curList();
-      let h = F.seg('type', '', T, [['expense', 'Spent'], ['income', 'Received'], ['transfer', 'Moved']]).replace('class="f"', 'class="f" style="margin-top:10px"');
-      h += `<div class="amt">${cl.length > 1 && T !== 'transfer' ? `<select name="cur" data-r aria-label="Currency">${[...new Set([a.cur, ...cl])].map(c => `<option value="${c}"${c === cur ? ' selected' : ''}>${esc((C.SYMBOL[c] || c).trim())}</option>`).join('')}</select>` : `<span>${esc((C.SYMBOL[a.cur] || a.cur).trim())}</span>`}<input name="amount" inputmode="decimal" autocomplete="off" maxlength="16" placeholder="0" aria-label="Amount" value="${esc(d.amount)}"></div>`;
-      if (cur !== a.cur) h += `<p class="note">Saved in ${a.cur} at ${C.rate(S, cur)} ${B()} for 1 ${cur}.</p>`;
+      const a = C.acct(S, d.acct), cur = d.cur || a.cur, to = C.acct(S, d.to), T = d.type, p = T === 'expense' && find('plans', d.plan), g = p && find('goals', p.goal);
+      let h = F.seg('type', '', T, [['expense', 'Spent'], ['income', 'Received'], ['transfer', 'Moved']]).replace('class="f"', 'class="f" style="margin-top:6px"') + F.amt(d.amount, cur, 'Amount', F.cur('cur', cur, curList(p && p.cur, a.cur).sort((x, y) => (y === B()) - (x === B())))) + `<p class="note" id="conv">${convNote(d)}</p>`;
+      const date = F.date('date', 'Date', d.date);
       if (T === 'transfer') {
         h += F.sel('acct', 'From', d.acct, acctOpts(x => true)) + F.sel('to', 'To', d.to, acctOpts(x => x.id !== d.acct, ['', 'Choose an account']));
         if (to && to.cur !== a.cur) h += F.money('toAmount', 'Amount that arrived', d.toAmount, { cur: to.cur, h: 'Leave blank to use your saved rate.' });
-        if (to && to.type === 'loan' && to.rate && !d.id) { if (d.interest == null) d.interest = C.toInput(interestOf(to)); h += F.money('interest', 'Of this, interest', d.interest, { h: `Estimated from ${to.rate}% a year. The rest lowers the loan.` }); }
-        if (!d.id) h += F.money('fee', 'Fee charged', d.fee, { ph: '0', h: 'For example a cash-out charge. Recorded as spending.' });
+        if (to && to.type === 'loan' && to.rate && !d.id) { if (d.interest == null) d.interest = C.toInput(interestOf(to)); h += F.money('interest', 'Of this, interest', d.interest, { cur: a.cur, h: `Estimated from ${to.rate}% a year. The rest lowers the loan.` }); }
+        h += d.id ? date : `<div class="split">${date}${F.money('fee', 'Fee charged', d.fee, { ph: '0', cur: a.cur })}</div>`;
       } else {
         let cs = usedCats(T); const hidden = d.cat && !cs.some(c => c.id === d.cat) && C.cat(S, d.cat); if (hidden) cs = [hidden, ...cs];
-        const few = d.all ? cs : cs.slice(0, 8); if (d.cat && !few.some(c => c.id === d.cat)) few.push(C.cat(S, d.cat));
+        const few = d.all ? cs : cs.slice(0, 6); if (d.cat && !few.some(c => c.id === d.cat)) few.push(C.cat(S, d.cat));
         h += F.chips('cat', 'Category', d.cat, few.map(c => [c.id, c.name]), few.length < cs.length ? '<button type="button" class="chip" data-a="allCats">More</button>' : '');
-        h += F.sel('acct', T === 'expense' ? 'Paid from' : 'Received in', d.acct, acctOpts(x => C.isLiquid(x.type) || x.type === 'card' || x.id === d.acct || (T === 'income' && ['fdr', 'dps', 'invest'].includes(x.type)) || (T === 'expense' && x.cur !== B())));
+        h += `<div class="split">${F.sel('acct', T === 'expense' ? 'Paid from' : 'Received in', d.acct, acctOpts(x => C.isLiquid(x.type) || x.type === 'card' || x.id === d.acct || (T === 'income' && ['fdr', 'dps', 'invest'].includes(x.type)) || (T === 'expense' && x.cur !== B())))}${date}</div>`;
       }
-      h += `<div class="cols">${F.date('date', 'Date', d.date)}${F.text('note', 'Note', d.note, { ph: 'Optional' })}</div><p class="note" id="early">${early(d)}</p>`;
-      if (T !== 'transfer') h += F.who(d.who);
-      const ps = S.plans.filter(p => p.status === 'open' || p.id === d.plan);
-      if (T === 'expense' && ps.length) {
-        h += F.sel('plan', 'Part of a plan?', d.plan, [['', 'No'], ...ps.map(p => [p.id, p.name])]); const p = find('plans', d.plan), g = p && find('goals', p.goal);
-        if (p && p.items.length) h += F.sel('item', 'Budget line', d.item, [['', 'Not on the list'], ...p.items.map(i => [i.id, i.name])]);
-        if (g && (C.held(g) > 0 || d.use && d.id)) h += F.tog('use', `Use the savings in ${esc(g.name)}`, d.use, `${mr(C.held(g))} set aside. This lowers it by what you spend.`);
-      }
+      h += `<p class="note" id="early">${early(d)}</p>`;
+      if (p && p.items.length) h += F.sel('item', `Line in ${esc(p.name)}`, d.item, [['', 'Not on the list'], ...p.items.map(i => [i.id, i.name])]);
+      if (g && (C.held(g) > 0 || d.use && d.id)) h += F.tog('use', `Use the savings in ${esc(g.name)}`, d.use, `${mr(C.held(g))} set aside. This lowers it by what you spend.`);
+      const ps = S.plans.filter(q => q.status === 'open' || q.id === d.plan), sum = [T === 'transfer' ? '' : forWho(d.who), p ? p.name : '', d.note].filter(Boolean).join(', ');
+      h += F.more(d, sum || 'Optional', F.text('note', 'Note', d.note, { ph: 'Optional' }) + (T === 'transfer' ? '' : F.who(d.who)) + (T === 'expense' && ps.length ? F.sel('plan', 'Part of a plan?', d.plan, [['', 'No'], ...ps.map(q => [q.id, q.name])]) : ''), T === 'transfer' ? 'Note' : T === 'expense' && ps.length ? 'Note, person and plan' : 'Note and person');
       return h + (d.id ? `<div class="btns"><button type="button" class="btn alt" data-a="dupTx" data-id="${d.id}">Repeat today</button><button type="button" class="btn red" data-a="delTx" data-id="${d.id}">Delete</button></div>` : '<div class="btns"><button type="button" class="btn alt w" data-a="saveMore">Save and add another</button></div>');
     },
     save: d => saveTx(d)
   });
 }
 A.allCats = () => { sh.d.all = true; drawSheet(); };
-A.saveMore = () => { const d = sh.d, r = saveTx(d, true); if (r) return sheetErr(r); txSheet(Object.assign({}, d, { id: null, amount: '', note: '', fee: '', toAmount: '', interest: null, cat: '', item: '' })); };
+A.saveMore = () => { const d = sh.d, r = saveTx(d); if (r) return sheetErr(r); txSheet(Object.assign({}, d, { id: null, more: false, amount: '', note: '', fee: '', toAmount: '', interest: null, cat: '', item: '' })); };
 function saveTx(d) {
-  const a = C.acct(S, d.acct), amt = money(d.amount); if (!amt) return ['amount', 'Enter an amount above zero.'];
+  const a = C.acct(S, d.acct), typed = money(d.amount), cur = d.cur || a.cur; if (!typed) return ['amount', 'Enter an amount above zero.'];
   const e = okDate(d.date); if (e) return ['date', e];
+  if (cur !== a.cur && (!C.rate(S, cur) || !C.rate(S, a.cur))) return `Set a rate for ${cur === B() ? a.cur : cur} in Settings first.`;
+  const amt = inCur(typed, cur, a.cur); if (!amt) return ['amount', 'That amount is too small to record.'];
   const t = { id: d.id || C.id(), type: d.type, date: d.date, acct: d.acct, amount: amt, note: d.note.trim(), who: d.who }, old = d.id && find('tx', d.id), extra = [];
+  if (cur !== a.cur) { t.fx = { cur, amount: typed }; if (old && old.fx && old.fx.cur === cur && old.fx.amount === typed && old.acct === d.acct) t.amount = old.amount; }
   if (a.cur !== B() && !C.rate(S, a.cur)) return `Set a rate for ${a.cur} in Settings first.`;
   if (d.type === 'transfer') {
     const to = C.acct(S, d.to); if (!to || to.id === a.id) return ['to', 'Choose where the money went.'];
     t.to = to.id; t.who = to.who;
     if (to.cur !== a.cur) { const v = String(d.toAmount || '').trim() ? money(d.toAmount) : C.fromBase(S, C.toBase(S, amt, a.cur), to.cur); if (!v) return ['toAmount', 'Enter the amount that arrived.']; t.toAmount = v; }
     const fee = optMoney(d.fee); if (fee == null) return ['fee', 'Enter the fee as a number.'];
-    if (to.type === 'loan' && to.rate && !d.id) { const i = optMoney(d.interest); if (i == null || i > amt) return ['interest', 'Interest must be a number no larger than the payment.']; if (i) { t.amount = amt - i; if (t.toAmount) t.toAmount = Math.round(t.toAmount * t.amount / amt); extra.push({ id: C.id(), type: 'expense', date: d.date, acct: a.id, amount: i, cat: 'cInterest', who: to.who, note: `Interest, ${to.name}`, at: Date.now() }); } }
+    if (to.type === 'loan' && to.rate && !d.id) { const i = optMoney(d.interest); if (i == null || i > amt) return ['interest', 'Interest must be a number no larger than the payment.']; if (i) { t.amount = amt - i; delete t.fx; if (t.toAmount) t.toAmount = Math.round(t.toAmount * t.amount / amt); extra.push({ id: C.id(), type: 'expense', date: d.date, acct: a.id, amount: i, cat: 'cInterest', who: to.who, note: `Interest, ${to.name}`, at: Date.now() }); } }
     if (fee) extra.push({ id: C.id(), type: 'expense', date: d.date, acct: a.id, amount: fee, cat: 'cInterest', who: a.who, note: 'Fee', at: Date.now() });
     if (old && old.plan) { t.plan = old.plan; if (old.item) t.item = old.item; if (old.bought) t.bought = true; }
   } else {
     if (!d.cat) return 'Pick a category.';
-    t.cat = d.cat; const cur = d.cur || a.cur;
-    if (cur !== a.cur) { t.fx = { cur, amount: amt }; t.amount = C.fromBase(S, C.toBase(S, amt, cur), a.cur); if (old && old.fx && old.fx.cur === cur && old.fx.amount === amt && old.acct === d.acct) t.amount = old.amount; if (!t.amount) return ['amount', 'That amount is too small to record.']; }
+    t.cat = d.cat;
     if (d.type === 'expense' && d.plan) { t.plan = d.plan; if (d.item) t.item = d.item; }
   }
   if (a.cur !== B()) { const r = old && old.r && old.acct === d.acct ? old.r : C.rate(S, a.cur); t.r = r; for (const x of extra) x.r = r; }
@@ -1206,7 +1331,7 @@ function saveTx(d) {
     for (const q of S.goals) q.moves = q.moves.filter(x => x.tx !== t.id);
     if (t.amount > 0) { if (old) S.tx[S.tx.indexOf(old)] = t; else S.tx.push(t); } S.tx.push(...extra);
     if (g && d.use) { const live2 = find('goals', g.id); live2.moves.push(...C.release(live2, C.txBase(S, t), t.acct, t.date, t.id)); }
-    S.settings.last = Object.assign({}, S.settings.last, { acct: d.acct, who: d.who });
+    S.settings.last = Object.assign({}, S.settings.last, { acct: d.acct, who: d.who }); const q = d.plan && t.plan && find('plans', t.plan); if (q && q.cur !== B()) q.typed = cur;
   });
   undoToast(savedText(t));
 }
@@ -1221,38 +1346,47 @@ A.delTx = d => { closeSheet(); commit('Record deleted.', () => { S.tx = S.tx.fil
 A.dupTx = d => { const t = find('tx', d.id); closeSheet(); txSheet({ type: t.type, amount: C.toInput(t.fx ? t.fx.amount : t.amount), cur: t.fx ? t.fx.cur : null, picked: !!t.fx, acct: t.acct, to: t.to || '', toAmount: C.toInput(t.toAmount), fee: '', date: now, cat: t.cat || '', who: t.who || 'me', plan: (find('plans', t.plan) || {}).status === 'open' ? t.plan : '', item: t.item || '', note: t.note || '', use: true, all: true }); };
 
 /* ----- accounts ----- */
-const typeOpts = () => ['cash', 'bank', 'wallet', 'card', 'dps', 'fdr', 'invest', 'gold', 'property', 'loan', 'lent', 'borrowed'].map(k => [k, C.TYPES[k].n]);
-A.newAcct = d => acctSheet({ type: d.type || (accts().length ? 'bank' : 'cash'), name: d.type && ['cash', 'dps', 'loan'].includes(d.type) || !accts().length && !d.type ? { cash: 'Cash', dps: 'DPS', loan: 'Loan' }[d.type || 'cash'] : '', cur: B(), opening: '', from: now, who: 'me', limit: '', due: '', rate: '', emi: '', until: '', matures: '', note: '', skip: false, repeat: true, payFrom: (accts(a => C.isLiquid(a.type))[0] || {}).id || '', first: now });
-A.editAcct = d => { const a = C.acct(S, d.id), n = v => C.toInput(v || null); acctSheet({ id: a.id, type: a.type, name: a.name, cur: a.cur, opening: C.toInput(C.isDebt(a.type) ? -a.opening : a.opening), from: a.from, who: a.who, limit: n(a.limit), due: a.due ? String(a.due) : '', rate: a.rate || '', emi: n(a.emi), until: a.until || '', matures: n(a.matures), note: a.note || '', skip: !!a.skip }); };
+const typeOpts = cur => ['cash', 'bank', 'wallet', 'card', 'loan', 'dps', 'fdr', 'invest', 'gold', 'property', 'lent'].concat(cur === 'borrowed' ? ['borrowed'] : []).map(k => [k, k === 'loan' ? 'Loan or borrowed money' : C.TYPES[k].n]);
+A.newAcct = d => acctSheet({ type: d.type || (accts().length ? 'bank' : 'cash'), name: d.type && ['cash', 'dps'].includes(d.type) || !accts().length && !d.type ? { cash: 'Cash', dps: 'DPS' }[d.type || 'cash'] : '', cur: B(), opening: '', from: now, who: 'me', limit: '', due: '', rate: '', emi: '', until: '', matures: '', note: '', skip: false, src: '', lender: '', flow: '', repeat: true, payFrom: (accts(a => C.isLiquid(a.type))[0] || {}).id || '', first: now });
+A.editAcct = d => { const a = C.acct(S, d.id), n = v => C.toInput(v || null); acctSheet({ id: a.id, type: a.type, name: a.name, cur: a.cur, opening: C.toInput(C.isDebt(a.type) ? -a.opening : a.opening), from: a.from, who: a.who, limit: n(a.limit), due: a.due ? String(a.due) : '', rate: a.rate || '', emi: n(a.emi), until: a.until || '', matures: n(a.matures), note: a.note || '', skip: !!a.skip, src: a.src || '', lender: a.lender || '' }); };
+const OWED = ['loan', 'borrowed'], FLOW = ['loan', 'lent', 'dps', 'fdr', 'invest', 'gold', 'property'];
 function acctSheet(d0) {
   sheet({
-    title: d0.id ? 'Edit account' : 'Add an account', d: d0,
+    title: d0.id ? 'Edit account' : 'Add an account', d: d0, on: (n, d) => { if (n === 'type') d.flow = ''; if (n === 'cur') d.flow = ''; },
     body: d => {
-      const T = C.TYPES[d.type], debt = C.isDebt(d.type), used = d.id && S.tx.some(t => t.acct === d.id || t.to === d.id), ph = { cash: 'Cash', bank: 'City Bank savings', wallet: 'bKash', dps: 'DPS at City Bank', fdr: 'Fixed deposit', invest: 'BO account', gold: 'Gold', property: 'Car', lent: 'Lent to a friend', card: 'Visa card', loan: 'Bank loan', borrowed: 'Borrowed from a friend' }[d.type];
-      let h = F.sel('type', 'Kind', d.type, used ? typeOpts().filter(x => C.isDebt(x[0]) === debt) : typeOpts()) + F.text('name', 'Name', d.name, { ph, max: 40 });
-      h += `<div class="cols">${F.money('opening', d.id ? (debt ? 'Owed at start' : 'Balance at start') : { invest: 'Value today', gold: 'Value today', property: 'Value today' }[d.type] || (debt ? 'Owed today' : 'Balance today'), d.opening, { ph: '0', cur: d.cur })}${F.date('from', d.id ? 'Started here on' : 'As of', d.from)}</div>`;
-      if (!d.id) h += '<p class="note">If this money comes from another account listed here, enter 0 and record it as Moved.</p>';
-      if (!used) h += F.sel('cur', 'Currency', d.cur, C.CURRENCIES.map(c => [c, c])) + (needRate(d) ? F.text('newRate', `${B()} for 1 ${esc(d.cur)}`, d.newRate, { mode: 'decimal' }) : '');
-      if (d.type === 'card') h += `<div class="cols">${F.money('limit', 'Credit limit', d.limit)}${F.text('due', 'Payment day', d.due, { mode: 'numeric', ph: '1 to 28', max: 2 })}</div>`;
-      if (['loan', 'dps', 'fdr'].includes(d.type)) h += `<div class="cols">${F.text('rate', 'Interest % a year', d.rate, { mode: 'decimal', max: 6 })}${d.type === 'fdr' ? '' : F.money('emi', d.type === 'dps' ? 'Monthly deposit' : 'Monthly instalment', d.emi)}</div>`;
-      if (['dps', 'fdr'].includes(d.type)) h += `<div class="cols">${F.date('until', 'Matures on', d.until)}${F.money('matures', 'Value at maturity', d.matures)}</div>`;
-      if (['lent', 'borrowed'].includes(d.type)) h += F.date('until', 'Due back on', d.until);
-      const pf = accts(a => C.isLiquid(a.type));
-      if (!d.id && ['loan', 'dps'].includes(d.type) && pf.length) h += F.tog('repeat', 'Schedule the monthly payment', d.repeat, 'Reminds you and keeps the money out of Free to use.', 1) + (d.repeat ? `<div class="cols">${F.sel('payFrom', 'Paid from', d.payFrom, pf.map(a => [a.id, a.name]), { r: false })}${F.date('first', 'Next payment', d.first)}</div>` : '');
-      return h + F.who(d.who, 'Whose is it?') + F.area('note', 'Note', d.note, 'Branch, reference or anything to remember. Leave out full account and card numbers.') + F.tog('skip', 'Leave out of net worth', d.skip);
+      const debt = C.isDebt(d.type), owed = OWED.includes(d.type), used = d.id && S.tx.some(t => t.acct === d.id || t.to === d.id), T = typeOpts(d.type), pf = accts(a => C.isLiquid(a.type)), ph = { cash: 'Cash', bank: 'City Bank savings', wallet: 'bKash', dps: 'DPS at City Bank', fdr: 'Fixed deposit', invest: 'BO account', gold: 'Gold', property: 'Car', lent: 'Lent to a friend', card: 'Visa card', loan: C.lender(d) ? 'Loan from ' + (d.lender || C.LENDERS[d.src]) : 'Home loan, bike loan', borrowed: 'Borrowed from a friend' }[d.type];
+      let h = F.sel('type', 'Kind', d.type, used ? T.filter(x => C.isDebt(x[0]) === debt) : T);
+      if (owed) h += F.chips('src', 'Loaned from', d.src, Object.entries(C.LENDERS)).replace(/type="radio"/g, 'type="radio" data-r') + F.text('lender', { bank: 'Bank name', employer: 'Employer name', ngo: 'Organisation name' }[d.src] || 'Lender\u2019s name', d.lender, { ph: { bank: 'City Bank', family: 'Bhai', friend: 'Karim' }[d.src] || 'Optional', max: 40 });
+      if (d.type === 'lent') h += F.text('lender', 'Who has the money?', d.lender, { ph: 'Karim', max: 40 });
+      h += F.text('name', owed ? 'Name for this loan (optional)' : 'Name', d.name, { ph, max: 40 });
+      h += F.money('opening', d.id ? (debt ? 'Owed at start' : 'Balance at start') : { invest: 'Value today', gold: 'Value today', property: 'Value today', lent: 'Amount they owe you', loan: 'Amount you owe', borrowed: 'Amount you owe' }[d.type] || (debt ? 'Owed today' : 'Balance today'), d.opening, { ph: '0', cur: d.cur });
+      const fl = accts(a => C.isLiquid(a.type) && a.cur === d.cur);
+      if (!d.id && FLOW.includes(d.type) && fl.length) h += F.sel('flow', owed ? 'Did this money come into an account?' : 'Did you pay for it from an account?', d.flow, [['', 'No, it is already counted'], ...fl.map(a => [a.id, owed ? `Yes, into ${a.name}` : `Yes, from ${a.name}`])], { h: d.flow ? 'Khata records the move for you on the date below.' : '' });
+      if (d.type === 'card') h += `<div class="cols">${F.money('limit', 'Credit limit', d.limit, { cur: d.cur })}${F.text('due', 'Payment day', d.due, { mode: 'numeric', ph: '1 to 28', max: 2 })}</div>`;
+      if (['loan', 'dps', 'fdr'].includes(d.type)) h += `<div class="cols">${d.type === 'fdr' ? '' : F.money('emi', d.type === 'dps' ? 'Monthly deposit' : 'Monthly instalment', d.emi, { ph: '0', cur: d.cur })}${F.text('rate', 'Interest % a year', d.rate, { mode: 'decimal', ph: '0', max: 6 })}</div>`;
+      if (['dps', 'fdr'].includes(d.type)) h += `<div class="cols">${F.date('until', 'Matures on', d.until)}${F.money('matures', 'Value then', d.matures, { cur: d.cur })}</div>`;
+      if (['lent', ...OWED].includes(d.type)) h += F.date('until', d.type === 'lent' ? 'They pay back by' : 'Pay back by (optional)', d.until);
+      if (!d.id && ['loan', 'dps'].includes(d.type) && pf.length) h += F.tog('repeat', 'Schedule the monthly payment', d.repeat, 'Reminds you and keeps the money out of Free to use.', 1) + (d.repeat ? `<div class="split">${F.sel('payFrom', 'Paid from', d.payFrom, pf.map(a => [a.id, a.name]), { r: false })}${F.date('first', 'Next payment', d.first)}</div>` : '');
+      return h + F.more(d, [d.from === now ? 'As of today' : `As of ${C.isDate(d.from) ? dt(d.from) : ''}`, d.cur, names()[d.who]].join(', '), F.date('from', d.id ? 'Started here on' : 'As of', d.from) + (used ? '' : F.sel('cur', 'Currency', d.cur, C.CURRENCIES.map(c => [c, c])) + (needRate(d) ? F.text('newRate', `${B()} for 1 ${esc(d.cur)}`, d.newRate, { mode: 'decimal' }) : '')) + F.who(d.who, 'Whose is it?') + F.area('note', 'Note', d.note, 'Branch or anything to remember. Leave out full account and card numbers.') + F.tog('skip', 'Leave out of net worth', d.skip), 'Date, currency, owner and note');
     },
     save: d => {
-      const debt = C.isDebt(d.type), name = d.name.trim() || C.TYPES[d.type].n, o = optMoney(d.opening); if (o == null) return ['opening', 'Enter the balance as a number.'];
+      const debt = C.isDebt(d.type), owed = OWED.includes(d.type), name = d.name.trim() || (owed && C.lender(d) ? `Loan from ${d.lender.trim() || C.LENDERS[d.src]}` : d.type === 'lent' && d.lender.trim() ? `Lent to ${d.lender.trim()}` : C.TYPES[d.type].n).slice(0, 40), o = optMoney(d.opening); if (o == null) return ['opening', 'Enter the balance as a number.'];
       const e = okDate(d.from); if (e) return ['from', e];
-      const a = { id: d.id || C.id(), type: d.type, name, cur: d.cur, opening: debt ? -o : o, from: d.from, who: d.who, note: d.note.trim() }; if (d.skip) a.skip = true;
+      const flow = !d.id && FLOW.includes(d.type) && C.acct(S, d.flow); if (flow && !o) return ['opening', 'Enter the amount that moved.'];
+      const a = { id: d.id || C.id(), type: d.type, name, cur: d.cur, opening: flow || !o ? 0 : debt ? -o : o, from: d.from, who: d.who, note: d.note.trim() }; if (d.skip) a.skip = true;
+      if (owed && d.src) a.src = d.src; if ((owed || d.type === 'lent') && d.lender.trim()) a.lender = d.lender.trim();
       if (needRate(d)) { const r = readRate(d.newRate); if (!r) return ['newRate', `Enter how many ${B()} make 1 ${d.cur}.`]; d.r = r; }
       if (d.type === 'card') { const l = optMoney(d.limit); if (l == null) return ['limit', 'Enter the limit as a number.']; if (l) a.limit = l; if (d.due) { const n = +d.due; if (!(n >= 1 && n <= 28 && n % 1 === 0)) return ['due', 'Use a day from 1 to 28.']; a.due = n; } }
       if (['loan', 'dps', 'fdr'].includes(d.type)) { const r = pct(d.rate), i = optMoney(d.emi), x = optMoney(d.matures); if (r == null) return ['rate', 'Enter a rate between 0 and 100.']; if (i == null) return ['emi', 'Enter the amount as a number.']; if (x == null) return ['matures', 'Enter the value as a number.']; if (r) a.rate = r; if (i) a.emi = i; if (x && d.type !== 'loan') a.matures = x; }
-      if (d.until && ['dps', 'fdr', 'lent', 'borrowed'].includes(d.type)) { const q = okDate(d.until, true); if (q) return ['until', q]; a.until = d.until; }
+      if (d.until && ['dps', 'fdr', 'lent', ...OWED].includes(d.type)) { const q = okDate(d.until, true); if (q) return ['until', q]; a.until = d.until; }
       const old = d.id && C.acct(S, d.id); if (old && old.gone) a.gone = true;
       const plan = !d.id && d.repeat && a.emi && d.payFrom && ['loan', 'dps'].includes(d.type); if (plan) { const q = okDate(d.first, true); if (q) return ['first', q]; }
       const first = !S.settings.setup;
-      commit(old ? 'Account updated.' : first ? null : 'Account added.', () => { if (d.r) setRate(d.cur, d.r); if (old) S.accounts[S.accounts.indexOf(old)] = a; else S.accounts.push(a); if (plan) S.sched.push({ id: C.id(), name: a.name + (a.type === 'dps' ? ' deposit' : ' instalment'), type: 'transfer', amount: a.emi, freq: 'month', next: d.first, day: +d.first.slice(8), acct: d.payFrom, to: a.id, who: a.who }); });
+      commit(old ? 'Account updated.' : first ? null : 'Account added.', () => {
+        if (d.r) setRate(d.cur, d.r); if (old) S.accounts[S.accounts.indexOf(old)] = a; else S.accounts.push(a);
+        if (flow) { const t = { id: C.id(), type: 'transfer', date: d.from, amount: o, acct: owed ? a.id : flow.id, to: owed ? flow.id : a.id, who: a.who, note: owed ? 'Loan received' : '', at: Date.now() }; if (a.cur !== B()) t.r = C.rate(S, a.cur); S.tx.push(t); }
+        if (plan) S.sched.push({ id: C.id(), name: a.name + (a.type === 'dps' ? ' deposit' : ' instalment'), type: 'transfer', amount: a.emi, freq: 'month', next: d.first, day: +d.first.slice(8), acct: d.payFrom, to: a.id, who: a.who });
+      });
     }
   });
 }
@@ -1262,7 +1396,7 @@ A.setBal = d => {
   const a = C.acct(S, d.id), debt = C.isDebt(a.type), val = C.TYPES[a.type].value, v = bal().get(a.id) || 0, liq = C.isLiquid(a.type);
   sheet({
     title: val ? 'Update value' : 'Set actual balance', focus: 'amount', d: { amount: '', date: now, spend: a.type === 'cash' },
-    body: x => `<p class="lead" style="padding-top:12px">Khata shows ${m(debt ? -v : v, a.cur)}${debt ? ' owed' : ''}. Enter what it really is.</p><div class="amt"><span>${esc((C.SYMBOL[a.cur] || a.cur).trim())}</span><input name="amount" inputmode="decimal" maxlength="16" placeholder="0" aria-label="Actual amount" value="${esc(x.amount)}"></div>` + F.date('date', 'As of', x.date) + (liq ? F.tog('spend', 'If money is missing, count it as spending', x.spend, 'Recorded under Other spending so your budget stays honest.') : ''),
+    body: x => `<p class="lead">Khata shows ${m(debt ? -v : v, a.cur)}${debt ? ' owed' : ''}. Enter what it really is.</p>` + F.amt(x.amount, a.cur, 'Actual amount') + F.date('date', 'As of', x.date) + (liq ? F.tog('spend', 'If money is missing, count it as spending', x.spend, 'Recorded under Other spending so your budget stays honest.') : ''),
     save: x => {
       const n = C.toMinor(x.amount); if (n == null) return ['amount', 'Enter the actual amount. Zero is fine.']; const e = okDate(x.date); if (e) return ['date', e]; if (x.date < a.from) return ['date', `Pick a date on or after ${C.fmtDate(a.from, true)}.`];
       const then = C.balances(S, x.date).get(a.id), dif = (debt ? -n : n) - then; if (!dif) { toast('The balance already matches.'); return; }
@@ -1281,7 +1415,7 @@ A.limit = d => {
   const b = S.budgets.find(x => x.cat === d.cat), r = C.budget(S, ym).rows.find(x => x.cat === d.cat), sg = Object.fromEntries(C.suggest(S, ym).map(x => [x.cat, x.amount]));
   sheet({
     title: r ? catName(d.cat) : 'Set a limit', focus: d.cat ? 'amount' : null, d: { cat: d.cat || free[0].id, amount: C.toInput(r ? r.limit : null), roll: b ? !!b.roll : true, only: false },
-    body: x => (r ? '' : F.sel('cat', 'Category', x.cat, free.map(c => [c.id, c.name]))) + `<div class="amt"><span>${esc(C.SYMBOL[B()] || B())}</span><input name="amount" inputmode="decimal" maxlength="16" placeholder="0" aria-label="Monthly limit" value="${esc(x.amount)}"></div><p class="note">Most you want to spend each month.${sg[x.cat] ? ` Your recent average is about ${mr(sg[x.cat])}.` : ''}</p>` + F.tog('roll', 'Carry the difference into next month', x.roll, 'Unspent money adds to the next limit. Overspending takes away from it.') + (r ? F.tog('only', `Change ${C.fmtYm(ym)} only`, x.only) : '') + (r && r.carry ? row({ t: 'Carried from earlier months', v: m(r.carry, null, { plus: true, round: true }) }) + '<div class="btns"><button type="button" class="btn alt sm" data-a="resetCarry" data-cat="' + esc(d.cat) + '">Clear the carried amount</button></div>' : '') + (r ? `<div class="btns"><button type="button" class="btn red" data-a="dropLimit" data-cat="${esc(d.cat)}">Remove this limit</button></div>` : ''),
+    body: x => (r ? '' : F.sel('cat', 'Category', x.cat, free.map(c => [c.id, c.name]))) + F.amt(x.amount, B(), 'Monthly limit') + `<p class="note">Most you want to spend each month.${sg[x.cat] ? ` Your recent average is about ${mr(sg[x.cat])}.` : ''}</p>` + F.tog('roll', 'Carry the difference into next month', x.roll, 'Unspent money adds to the next limit. Overspending takes away from it.') + (r ? F.tog('only', `Change ${C.fmtYm(ym)} only`, x.only) : '') + (r && r.carry ? row({ t: 'Carried from earlier months', v: m(r.carry, null, { plus: true, round: true }) }) + '<div class="btns"><button type="button" class="btn alt sm" data-a="resetCarry" data-cat="' + esc(d.cat) + '">Clear the carried amount</button></div>' : '') + (r ? `<div class="btns"><button type="button" class="btn red" data-a="dropLimit" data-cat="${esc(d.cat)}">Remove this limit</button></div>` : ''),
     save: x => { const v = C.toMinor(x.amount); if (v == null) return ['amount', 'Enter the limit as a number.']; commit(`${catName(x.cat)} limit set to ${mr(v)}.`, () => { let q = S.budgets.find(y => y.cat === x.cat); if (!q) S.budgets.push(q = { cat: x.cat, steps: [] }); q.roll = x.roll; C.setLimit(q, ym, v, x.only && r); if (!r) q.reset = ym; }); }
   });
 };
@@ -1290,7 +1424,7 @@ A.dropLimit = d => { const ym = U.ym || curYm(); closeSheet(); commit('Limit rem
 A.suggest = () => {
   const ym = U.ym || curYm(), l = C.suggest(S, ym).filter(x => x.amount > 0 && !S.budgets.some(b => b.cat === x.cat && C.limit(b, ym) != null));
   if (!l.length) return toast(S.budgets.length ? 'Every category you spend on has a limit.' : 'Suggestions appear after your first finished month of records.');
-  sheet({ title: 'Suggested limits', ok: 'Add', d: { pick: l.map(x => x.cat) }, body: d => `<p class="lead" style="padding-top:12px">Averages from your last finished months, rounded up to the next hundred.</p>` + l.map(x => `<label class="tog"><span>${esc(catName(x.cat))}<em class="n">${mr(x.amount)}</em></span><input type="checkbox" role="switch" name="pick" data-list="1" value="${esc(x.cat)}"${d.pick.includes(x.cat) ? ' checked' : ''}></label>`).join(''), save: d => { const z = l.filter(x => d.pick.includes(x.cat)); if (!z.length) return 'Turn on at least one.'; commit(`${plural(z.length, 'limit')} added.`, () => z.forEach(x => { let q = S.budgets.find(b => b.cat === x.cat); if (!q) S.budgets.push(q = { cat: x.cat, steps: [], roll: true }); q.reset = ym; C.setLimit(q, ym, x.amount); })); } });
+  sheet({ title: 'Suggested limits', ok: 'Add', d: { pick: l.map(x => x.cat) }, body: d => `<p class="lead">Averages from your last finished months, rounded up to the next hundred.</p>` + l.map(x => `<label class="tog"><span>${esc(catName(x.cat))}<em class="n">${mr(x.amount)}</em></span><input type="checkbox" role="switch" name="pick" data-list="1" value="${esc(x.cat)}"${d.pick.includes(x.cat) ? ' checked' : ''}></label>`).join(''), save: d => { const z = l.filter(x => d.pick.includes(x.cat)); if (!z.length) return 'Turn on at least one.'; commit(`${plural(z.length, 'limit')} added.`, () => z.forEach(x => { let q = S.budgets.find(b => b.cat === x.cat); if (!q) S.budgets.push(q = { cat: x.cat, steps: [], roll: true }); q.reset = ym; C.setLimit(q, ym, x.amount); })); } });
 };
 
 /* ----- savings goals ----- */
@@ -1302,10 +1436,10 @@ function goalSheet(d0) {
   sheet({
     title: d0.id ? 'Edit goal' : 'New savings goal', d: d0, hints: d => ({ '#need': goalHint(d) }),
     body: d => {
-      const dep = accts(a => !C.isDebt(a.type) && a.type !== 'cash');
+      const dep = accts(a => !C.isDebt(a.type) && a.type !== 'cash'), whole = d.accts.map(i => C.acct(S, i)).filter(Boolean).map(a => a.name);
       return F.text('name', 'What is it for?', d.name, { ph: 'Emergency fund', max: 40 }) + F.chips('area', 'Area', d.area, S.areas.map(a => [a.id, a.name])) + `<div class="cols">${F.money('target', 'Target', d.target, { ph: 'Optional' })}${F.date('date', 'By', d.date)}</div>` + F.money('monthly', 'Planned each month', d.monthly, { ph: '0', h: `<span id="need">${goalHint(d)}</span>` })
-        + (d.id ? '' : `<div class="cols">${F.money('first', 'Set aside now', d.first, { ph: '0' })}${accts().length ? F.sel('acct', 'Held in', d.acct, holdOpts(), { r: false }) : ''}</div>`) + F.who(d.who, 'Whose goal?')
-        + (dep.length ? `<fieldset class="f"><legend>Count a whole account</legend>${dep.map(a => `<label class="tog" style="margin-top:0"><span>${esc(a.name)}<em class="n">${m(bal().get(a.id), a.cur, { round: true })}</em></span><input type="checkbox" role="switch" name="accts" data-list="1" value="${esc(a.id)}"${d.accts.includes(a.id) ? ' checked' : ''}></label>`).join('')}<em>For a DPS or an account kept only for this goal.</em></fieldset>` : '') + F.area('note', 'Note', d.note, 'Optional');
+        + (d.id ? '' : `<div class="cols">${F.money('first', 'Set aside now', d.first, { ph: '0' })}${accts().length ? F.sel('acct', 'Held in', d.acct, holdOpts(), { r: false }) : ''}</div>`)
+        + F.more(d, [names()[d.who], ...whole].join(', '), F.who(d.who, 'Whose goal?') + (dep.length ? `<fieldset class="f"><legend>Count a whole account</legend>${dep.map(a => `<label class="tog" style="margin-top:0"><span>${esc(a.name)}<em class="n">${m(bal().get(a.id), a.cur, { round: true })}</em></span><input type="checkbox" role="switch" name="accts" data-list="1" value="${esc(a.id)}"${d.accts.includes(a.id) ? ' checked' : ''}></label>`).join('')}<em>For a DPS or an account kept only for this goal.</em></fieldset>` : '') + F.area('note', 'Note', d.note, 'Optional'), 'Owner, whole accounts and note');
     },
     save: d => {
       if (!d.name.trim()) return ['name', 'Give the goal a name.']; const t = optMoney(d.target), mo = optMoney(d.monthly), f = optMoney(d.first); if (t == null) return ['target', 'Enter the target as a number.']; if (mo == null) return ['monthly', 'Enter the amount as a number.']; if (f == null) return ['first', 'Enter the amount as a number.'];
@@ -1322,7 +1456,7 @@ A.move = d => {
   const def = id => (accts(a => a.id === id && !C.isDebt(a.type))[0] || {}).id; const lastM = [...g.moves].reverse().find(v => v.amount > 0);
   sheet({
     title: g.name, focus: 'amount', d: { dir: d.dir || 'in', amount: C.toInput(+d.amt || null) || (d.dir ? '' : C.toInput(g.monthly || null)), acct: def(lastM && lastM.acct) || def(S.settings.last.acct) || accts(a => !C.isDebt(a.type))[0].id, out: has[0] || '', from: '', date: now },
-    body: x => (has.length ? F.seg('dir', '', x.dir, [['in', 'Set aside'], ['out', 'Take out']]) : '') + `<div class="amt"><span>${esc(C.SYMBOL[B()] || B())}</span><input name="amount" inputmode="decimal" maxlength="16" placeholder="0" aria-label="Amount" value="${esc(x.amount)}"></div>` + (x.dir === 'out' ? F.sel('out', 'From', x.out, has.map(k => [k, `${C.acct(S, k).name} (${mr(by[k])} set aside)`]), { h: 'The money stays in the account and becomes free to use.' }) : F.sel('acct', 'Held in', x.acct, holdOpts()) + F.sel('from', 'Move it there from', x.from, acctOpts(a => C.isLiquid(a.type) && a.id !== x.acct && a.cur === B(), ['', 'It is already there']), { h: 'Choose an account only if you also transfer the money.' })) + F.date('date', 'Date', x.date),
+    body: x => (has.length ? F.seg('dir', '', x.dir, [['in', 'Set aside'], ['out', 'Take out']]) : '') + F.amt(x.amount, B(), 'Amount') + (x.dir === 'out' ? F.sel('out', 'From', x.out, has.map(k => [k, `${C.acct(S, k).name} (${mr(by[k])} set aside)`]), { h: 'The money stays in the account and becomes free to use.' }) : F.sel('acct', 'Held in', x.acct, holdOpts()) + F.sel('from', 'Move it there from', x.from, acctOpts(a => C.isLiquid(a.type) && a.id !== x.acct && a.cur === B(), ['', 'It is already there']), { h: 'Choose an account only if you also transfer the money.' })) + F.date('date', 'Date', x.date),
     save: x => {
       const v = money(x.amount); if (!v) return ['amount', 'Enter an amount above zero.']; const e = okDate(x.date); if (e) return ['date', e];
       if (x.dir === 'out') { if (v > (by[x.out] || 0)) return ['amount', `Only ${m(by[x.out] || 0)} is set aside there.`]; commit(`${mr(v)} released from ${g.name}.`, () => find('goals', g.id).moves.push({ id: C.id(), date: x.date, amount: -v, acct: x.out })); return; }
@@ -1339,52 +1473,56 @@ A.delGoal = d => ask('Delete this goal?', 'Its history goes. Your account balanc
 /* ----- plans ----- */
 const LINES = { trip: ['Flights', 'Visa and insurance', 'Hotels', 'Local transport', 'Food', 'Activities', 'Shopping', 'Spare money'], gift: [], event: ['Venue', 'Food', 'Clothes', 'Decoration', 'Gifts', 'Spare money'], buy: ['Price', 'Registration and taxes', 'Insurance', 'First service and repairs', 'Spare money'] };
 A.newPlan = d => planSheet({ kind: d.kind || 'trip', name: '', start: '', end: '', cur: B(), budget: '', who: 'joint', outside: true, lines: true, note: '' });
-A.editPlan = d => { const p = find('plans', d.id); planSheet({ id: p.id, kind: p.kind, name: p.name, start: p.start || '', end: p.end || '', cur: p.cur, budget: C.toInput(p.budget), who: p.who, outside: p.outside, note: p.note || '', goal: p.goal || '' }); };
+A.editPlan = d => { const p = find('plans', d.id); planSheet({ id: p.id, kind: p.kind, name: p.name, start: p.start || '', end: p.end || '', cur: p.cur, budget: C.toInput(p.budget), bcur: p.budgetCur || p.cur, who: p.who, outside: p.outside, note: p.note || '', goal: p.goal || '' }); };
+const planCurs = cur => (cur === B() ? [B()] : [B(), cur]);
 function planSheet(d0) {
+  const hint = d => about(C.toMinor(d.budget), d.bcur, d.bcur === B() ? d.cur : B());
   sheet({
-    title: d0.id ? 'Edit plan' : 'New plan', d: d0,
+    title: d0.id ? 'Edit plan' : 'New plan', d: d0, hints: d => ({ '#pb': hint(d) }), on: (n, d) => { if (n === 'cur') d.bcur = d.cur; },
     body: d => {
-      const k = d.kind, K = Object.entries(C.PLAN_KINDS).map(([a, b]) => [a, a === 'gift' ? 'Gifts' : b]);
-      return (d.id ? '' : F.seg('kind', '', k, K).replace('class="f"', 'class="f" style="margin-top:10px"')) + F.text('name', 'Name', d.name, { ph: { trip: 'Cox\u2019s Bazar', gift: 'Eid gifts, birthday, anniversary', event: 'Family dinner', buy: 'Next car' }[k], max: 50 })
+      const k = d.kind, K = Object.entries(C.PLAN_KINDS).map(([a, b]) => [a, a === 'gift' ? 'Gifts' : b]); if (!planCurs(d.cur).includes(d.bcur)) d.bcur = d.cur;
+      return (d.id ? '' : F.seg('kind', '', k, K).replace('class="f"', 'class="f" style="margin-top:6px"')) + F.text('name', 'Name', d.name, { ph: { trip: 'Cox\u2019s Bazar', gift: 'Eid gifts, birthday, anniversary', event: 'Family dinner', buy: 'Next car' }[k], max: 50 })
         + (k === 'trip' || k === 'event' ? `<div class="cols">${F.date('start', 'Starts', d.start)}${F.date('end', 'Ends', d.end)}</div>` : F.date('start', k === 'buy' ? 'Buy by (optional)' : 'Date', d.start))
-        + F.sel('cur', 'Budget currency', d.cur, C.CURRENCIES.map(c => [c, c])) + (needRate(d) ? F.text('newRate', `${B()} for 1 ${esc(d.cur)}`, d.newRate, { mode: 'decimal' }) : '')
-        + F.money('budget', k === 'buy' ? 'Total price' : 'Total budget', d.budget, { ph: 'Leave blank to add up the lines', cur: d.cur })
-        + (!d.id && LINES[k].length ? F.tog('lines', 'Start with the usual lines', d.lines, LINES[k].slice(0, 4).join(', ') + ' and more') : '')
-        + F.who(d.who) + F.tog('outside', 'Keep out of monthly limits', d.outside, 'Stops one big occasion from breaking your everyday budget.') + (d.id && S.goals.length ? F.sel('goal', 'Savings goal', d.goal, [['', 'None'], ...S.goals.filter(g => !g.closed || g.id === d.goal).map(g => [g.id, g.name])], { r: false }) : '') + F.area('note', 'Note', d.note, 'Optional');
+        + F.sel('cur', k === 'trip' ? 'Currency used there' : 'Currency', d.cur, C.CURRENCIES.map(c => [c, c]), d.cur === B() ? {} : { h: `You can enter amounts in ${B()} or ${d.cur}.` }) + (needRate(d) ? F.text('newRate', `${B()} for 1 ${esc(d.cur)}`, d.newRate, { mode: 'decimal' }) : '')
+        + F.moneyIn('budget', k === 'buy' ? 'Total price' : 'Total budget', d.budget, 'bcur', d.bcur, planCurs(d.cur), { ph: 'Or add up the lines', id: 'pb', t: hint(d) })
+        + F.more(d, [forWho(d.who), d.outside ? 'outside monthly limits' : 'inside monthly limits'].join(', '), (!d.id && LINES[k].length ? F.tog('lines', 'Start with the usual lines', d.lines, LINES[k].slice(0, 4).join(', ') + ' and more') : '') + F.who(d.who) + F.tog('outside', 'Keep out of monthly limits', d.outside, 'Stops one big occasion from breaking your everyday budget.') + (d.id && S.goals.length ? F.sel('goal', 'Savings goal', d.goal, [['', 'None'], ...S.goals.filter(g => !g.closed || g.id === d.goal).map(g => [g.id, g.name])], { r: false }) : '') + F.area('note', 'Note', d.note, 'Optional'), 'Person, limits and note');
     },
     save: d => {
       if (!d.name.trim()) return ['name', 'Give the plan a name.']; for (const f of ['start', 'end']) if (d[f] && !C.isDate(d[f])) return [f, 'Pick a date.']; if (d.end && !d.start) return ['start', 'Add a start date too.']; if (d.start && d.end && d.end < d.start) return ['end', 'The end date is before the start.'];
       if (needRate(d)) { const r = readRate(d.newRate); if (!r) return ['newRate', `Enter how many ${B()} make 1 ${d.cur}.`]; d.r = r; }
       const blank = String(d.budget).trim() === '', b = blank ? null : C.toMinor(d.budget); if (!blank && b == null) return ['budget', 'Enter the budget as a number.'];
       const o = d.id && find('plans', d.id), p = Object.assign({}, o, { id: d.id || C.id(), kind: d.kind, name: d.name.trim(), start: d.start || null, end: (d.kind === 'trip' || d.kind === 'event') && d.end || null, cur: d.cur, budget: b, who: d.who, outside: d.outside, note: d.note.trim(), items: o ? o.items : d.lines ? LINES[d.kind].map(n => ({ id: C.id(), name: n, planned: 0 })) : [], status: o ? o.status : 'open' }); if (d.id) p.goal = d.goal || null;
-      if (o && o.cur !== p.cur && o.items.some(i => i.planned)) return ['cur', 'Clear the line amounts before changing the currency.'];
+      delete p.budgetCur; if (b != null && d.bcur !== p.cur) p.budgetCur = d.bcur;
+      if (o && o.cur !== p.cur) { p.items = o.items.map(i => { const cur = i.cur || o.cur, q = Object.assign({}, i, { cur }); if (cur === p.cur) delete q.cur; return q; }); delete p.show; delete p.typed; } // line amounts keep the currency they were typed in
       commit(o ? 'Plan updated.' : 'Plan created.', () => { if (d.r) setRate(d.cur, d.r); if (o) S.plans[S.plans.indexOf(find('plans', d.id))] = p; else S.plans.push(p); }); if (!o) { closeSheet(); go('plan/' + p.id); }
     }
   });
 }
+A.planCur = d => quiet(() => { find('plans', d.id).show = d.k; });
 A.item = d => {
-  const p = find('plans', d.id), i = p.items.find(x => x.id === d.item), gift = p.kind === 'gift';
+  const p = find('plans', d.id), i = p.items.find(x => x.id === d.item), gift = p.kind === 'gift', hint = x => about(C.toMinor(x.planned), x.pcur, x.pcur === B() ? p.cur : B()), all = curList(p.cur, i && i.cur).includes(i && i.cur) || !i || !i.cur ? planCurs(p.cur) : [...new Set([...planCurs(p.cur), i.cur])];
   sheet({
-    title: i ? i.name : gift ? 'Add a gift' : 'Add a line', focus: i ? 'planned' : 'name', d: { name: i ? i.name : '', planned: C.toInput(i && i.planned || null), done: !!(i && i.done), note: i && i.note || '' },
-    body: x => F.text('name', gift ? 'Who is it for?' : 'Name', x.name, { max: 40, ph: gift ? 'Ammu' : '' }) + F.money('planned', 'Planned amount', x.planned, { ph: '0', cur: p.cur }) + F.text('note', gift ? 'Gift idea' : 'Note', x.note, { ph: 'Optional' }) + F.tog('done', gift ? 'Bought' : 'Paid in full', x.done) + (i ? `<div class="btns">${p.status === 'open' ? `<button type="button" class="btn alt" data-a="spendItem" data-plan="${p.id}" data-item="${i.id}">Record spending on this</button>` : ''}<button type="button" class="btn red" data-a="delItem" data-id="${p.id}" data-item="${i.id}">Delete line</button></div>` : ''),
-    save: x => { if (!x.name.trim()) return ['name', gift ? 'Enter a name.' : 'Name this line.']; const v = optMoney(x.planned); if (v == null) return ['planned', 'Enter the amount as a number.']; commit(i ? 'Line updated.' : 'Line added.', () => { const q = find('plans', p.id), y = { id: i ? i.id : C.id(), name: x.name.trim(), planned: v, done: x.done, note: x.note.trim() }; if (i) q.items = q.items.map(z => z.id === i.id ? y : z); else q.items.push(y); }); }
+    title: i ? i.name : gift ? 'Add a gift' : 'Add a line', focus: i ? 'planned' : 'name', hints: x => ({ '#pl': hint(x) }), d: { name: i ? i.name : '', planned: C.toInput(i && i.planned || null), pcur: i && i.planned ? i.cur || p.cur : p.typed || p.show || p.cur, done: !!(i && i.done), note: i && i.note || '' },
+    body: x => F.text('name', gift ? 'Who is it for?' : 'Name', x.name, { max: 40, ph: gift ? 'Ammu' : '' }) + F.moneyIn('planned', 'Planned amount', x.planned, 'pcur', x.pcur, [...new Set([...all, x.pcur])], { id: 'pl', t: hint(x) }) + F.text('note', gift ? 'Gift idea' : 'Note', x.note, { ph: 'Optional' }) + F.tog('done', gift ? 'Bought' : 'Paid in full', x.done) + (i ? `<div class="btns">${p.status === 'open' ? `<button type="button" class="btn alt" data-a="spendItem" data-plan="${p.id}" data-item="${i.id}">Record spending on this</button>` : ''}<button type="button" class="btn red" data-a="delItem" data-id="${p.id}" data-item="${i.id}">Delete line</button></div>` : ''),
+    save: x => { if (!x.name.trim()) return ['name', gift ? 'Enter a name.' : 'Name this line.']; const v = optMoney(x.planned); if (v == null) return ['planned', 'Enter the amount as a number.']; if (v && x.pcur !== p.cur && !C.rate(S, x.pcur === B() ? p.cur : x.pcur)) return `Set a rate for ${p.cur} in Settings first.`; commit(i ? 'Line updated.' : 'Line added.', () => { const q = find('plans', p.id), y = { id: i ? i.id : C.id(), name: x.name.trim(), planned: v, done: x.done, note: x.note.trim() }; if (x.pcur !== p.cur) y.cur = x.pcur; if (i) q.items = q.items.map(z => z.id === i.id ? y : z); else q.items.push(y); if (q.cur !== B()) q.typed = x.pcur; }); }
   });
 };
 A.spendItem = d => { closeSheet(); A.add(d); };
 A.delItem = d => { closeSheet(); commit('Line deleted.', () => { const p = find('plans', d.id); p.items = p.items.filter(i => i.id !== d.item); for (const t of S.tx) if (t.item === d.item) delete t.item; }); };
 A.endPlan = d => { const p = find('plans', d.id), g = find('goals', p.goal), open = p.status === 'open', fin = () => commit(open ? 'Plan finished.' : 'Plan reopened.', () => { const q = find('plans', d.id); q.status = open ? 'done' : 'open'; const y = find('goals', q.goal); if (y) y.closed = open; }); if (open && g && C.held(g) > 0) ask('Finish this plan?', `${mr(C.held(g))} is still set aside for it. It returns to your free money.`, 'Finish plan', fin); else fin(); };
-A.again = d => { const p = find('plans', d.id), q = JSON.parse(JSON.stringify(p)); Object.assign(q, { id: C.id(), status: 'open', goal: null, start: p.start && C.addMonths(p.start, 12), end: p.end && C.addMonths(p.end, 12), items: p.items.map(i => ({ id: C.id(), name: i.name, planned: i.planned, done: false, note: '' })) }); commit('Copied to next year.', () => S.plans.push(q)); go('plan/' + q.id); };
+A.again = d => { const p = find('plans', d.id), q = JSON.parse(JSON.stringify(p)); Object.assign(q, { id: C.id(), status: 'open', goal: null, start: p.start && C.addMonths(p.start, 12), end: p.end && C.addMonths(p.end, 12), items: p.items.map(i => Object.assign({ id: C.id(), name: i.name, planned: i.planned, done: false, note: '' }, i.cur ? { cur: i.cur } : {})) }); commit('Copied to next year.', () => S.plans.push(q)); go('plan/' + q.id); };
 A.delPlan = d => { const n = S.tx.filter(t => t.plan === d.id).length; ask('Delete this plan?', n ? `${plural(n, 'record')} stay in your books and lose the plan tag, so they start counting toward monthly limits.` : 'Its lines go too.', 'Delete plan', () => { commit('Plan deleted.', () => { S.plans = S.plans.filter(p => p.id !== d.id); for (const t of S.tx) if (t.plan === d.id) { delete t.plan; delete t.item; } }); goBack('goals:plans'); }); };
-A.assume = d => { const p = find('plans', d.id), b = p.buy || {}; sheet({ title: 'Assumptions', d: { grow: b.grow || '', earn: b.earn || '' }, body: x => `<p class="lead" style="padding-top:12px">Use your own estimates. Zero keeps it simple.</p>` + F.text('grow', 'Price rises, % a year', x.grow, { mode: 'decimal', ph: '0', max: 5 }) + F.text('earn', 'Savings earn, % a year', x.earn, { mode: 'decimal', ph: '0', max: 5, h: 'After tax and charges.' }), save: x => { const g = pct(x.grow), e = pct(x.earn); if (g == null) return ['grow', 'Enter a rate between 0 and 100.']; if (e == null) return ['earn', 'Enter a rate between 0 and 100.']; commit('Assumptions saved.', () => { const q = find('plans', d.id); q.buy = Object.assign({}, q.buy, { grow: g, earn: e }); }); } }); };
+A.assume = d => { const p = find('plans', d.id), b = p.buy || {}; sheet({ title: 'Assumptions', d: { grow: b.grow || '', earn: b.earn || '' }, body: x => `<p class="lead">Use your own estimates. Zero keeps it simple.</p>` + F.text('grow', 'Price rises, % a year', x.grow, { mode: 'decimal', ph: '0', max: 5 }) + F.text('earn', 'Savings earn, % a year', x.earn, { mode: 'decimal', ph: '0', max: 5, h: 'After tax and charges.' }), save: x => { const g = pct(x.grow), e = pct(x.earn); if (g == null) return ['grow', 'Enter a rate between 0 and 100.']; if (e == null) return ['earn', 'Enter a rate between 0 and 100.']; commit('Assumptions saved.', () => { const q = find('plans', d.id); q.buy = Object.assign({}, q.buy, { grow: g, earn: e }); }); } }); };
 A.buyIt = d => {
   const p = find('plans', d.id), x = C.plan(S, p, now), g = find('goals', p.goal), pf = accts(a => C.isLiquid(a.type)); if (!pf.length) return toast('Add the account you will pay from first.', { t: 'Add', f: () => A.newAcct({ type: 'bank' }) });
-  const main = p.items[0] && p.items[0].planned && p.items.length > 1 ? C.toBase(S, p.items[0].planned, p.cur) : Math.max(0, x.budgetBase - x.spentBase);
+  const main = p.items[0] && p.items[0].planned && p.items.length > 1 ? C.toBase(S, p.items[0].planned, p.items[0].cur || p.cur) : Math.max(0, x.budgetBase - x.spentBase);
+  const paid = y => { const a = C.acct(S, y.acct), c = y.cur || a.cur, v = C.toMinor(y.amount); return v && c !== a.cur ? `Leaves ${esc(a.name)} as ${m(inCur(v, c, a.cur), a.cur)}.` : ''; };
   sheet({
-    title: 'Record the purchase', focus: 'amount', d: { amount: C.toInput(main || null), acct: (pf.find(a => a.id === S.settings.last.acct) || pf[0]).id, date: now, own: true, name: p.name, use: true, cat: 'cOther' },
-    body: y => { const a = C.acct(S, y.acct); return `<div class="amt"><span>${esc((C.SYMBOL[a.cur] || a.cur).trim())}</span><input name="amount" inputmode="decimal" maxlength="16" placeholder="0" aria-label="Price paid" value="${esc(y.amount)}"></div>` + F.sel('acct', 'Paid from', y.acct, acctOpts(q => C.isLiquid(q.type))) + F.date('date', 'Date', y.date) + F.tog('own', 'Keep it in my net worth', y.own, 'For a car, land or anything with resale value. You can lower its value each year.', 1) + (y.own ? F.text('name', 'Name it', y.name, { max: 40 }) : F.sel('cat', 'Category', y.cat, live(S.categories).filter(c => c.kind === 'expense').map(c => [c.id, c.name]), { r: false })) + (g && C.held(g) > 0 ? F.tog('use', `Use the savings in ${esc(g.name)}`, y.use, `${mr(C.held(g))} set aside.`) : ''); },
+    title: 'Record the purchase', focus: 'amount', hints: y => ({ '#bc': paid(y) }), d: { amount: C.toInput(main || null), cur: B(), acct: (pf.find(a => a.id === S.settings.last.acct) || pf[0]).id, date: now, own: true, name: p.name, use: true, cat: 'cOther' },
+    body: y => { const a = C.acct(S, y.acct); return F.amt(y.amount, y.cur || a.cur, 'Price paid', F.cur('cur', y.cur || a.cur, curList(p.cur, a.cur).sort((q, z) => (z === B()) - (q === B())))) + `<p class="note" id="bc">${paid(y)}</p><div class="split">${F.sel('acct', 'Paid from', y.acct, acctOpts(q => C.isLiquid(q.type)))}${F.date('date', 'Date', y.date)}</div>` + F.tog('own', 'Keep it in my net worth', y.own, 'For a car, land or anything with resale value. You can lower its value each year.', 1) + (y.own ? F.text('name', 'Name it', y.name, { max: 40 }) : F.sel('cat', 'Category', y.cat, live(S.categories).filter(c => c.kind === 'expense').map(c => [c.id, c.name]), { r: false })) + (g && C.held(g) > 0 ? F.tog('use', `Use the savings in ${esc(g.name)}`, y.use, `${mr(C.held(g))} set aside.`) : ''); },
     save: y => {
-      const v = money(y.amount), a = C.acct(S, y.acct); if (!v) return ['amount', 'Enter the price paid.']; const e = okDate(y.date); if (e) return ['date', e];
-      const t = { id: C.id(), type: y.own ? 'transfer' : 'expense', date: y.date, amount: v, acct: a.id, who: p.who, plan: p.id, note: 'Bought ' + p.name, bought: true, at: Date.now() }; if (p.items[0]) t.item = p.items[0].id; if (!y.own) t.cat = y.cat; if (a.cur !== B()) t.r = C.rate(S, a.cur);
+      const a = C.acct(S, y.acct), typed = money(y.amount), v = typed && inCur(typed, y.cur || a.cur, a.cur); if (!v) return ['amount', 'Enter the price paid.']; const e = okDate(y.date); if (e) return ['date', e];
+      const t = { id: C.id(), type: y.own ? 'transfer' : 'expense', date: y.date, amount: v, acct: a.id, who: p.who, plan: p.id, note: 'Bought ' + p.name, bought: true, at: Date.now() }; if (p.items[0]) t.item = p.items[0].id; if (!y.own) t.cat = y.cat; if (a.cur !== B()) t.r = C.rate(S, a.cur); if ((y.cur || a.cur) !== a.cur) t.fx = { cur: y.cur, amount: typed };
       commit('Purchase recorded.', () => { if (y.own) { const n = { id: C.id(), type: 'property', name: y.name.trim() || p.name, cur: B(), opening: 0, from: y.date, who: p.who, note: '' }; S.accounts.push(n); t.to = n.id; if (a.cur !== B()) t.toAmount = C.toBase(S, v, a.cur); } S.tx.push(t); const h = find('goals', p.goal); if (h && y.use) h.moves.push(...C.release(h, C.txBase(S, t), t.acct, t.date, t.id)); });
     }
   });
@@ -1396,7 +1534,7 @@ A.sched = d => { const r = find('sched', d.id); schedSheet({ id: r.id, type: r.t
 function schedSheet(d0) {
   sheet({
     title: d0.id ? d0.name : 'Schedule', d: d0, on: (n, d) => { if (n === 'type') d.cat = d.type === 'income' ? 'cSalary' : ''; },
-    body: d => F.seg('type', '', d.type, [['expense', 'Bill'], ['income', 'Income'], ['transfer', 'Transfer']]).replace('class="f"', 'class="f" style="margin-top:10px"') + F.text('name', 'Name', d.name, { ph: { expense: 'House rent', income: 'Salary', transfer: 'DPS deposit' }[d.type], max: 40 }) + `<div class="cols">${F.money('amount', 'Amount', d.amount, { ph: '0', cur: (C.acct(S, d.acct) || {}).cur })}${F.sel('freq', 'Repeats', d.freq, Object.entries(C.FREQ))}</div><div class="cols">${F.date('next', 'Next date', d.next)}${d.freq === 'once' ? '' : F.date('end', 'Last date', d.end)}</div>` + F.sel('acct', d.type === 'income' ? 'Received in' : 'Paid from', d.acct, acctOpts(a => C.isLiquid(a.type) || a.type === 'card' || a.id === d.acct)) + (d.type === 'transfer' ? F.sel('to', 'To', d.to, acctOpts(a => a.id !== d.acct, ['', 'Choose an account'])) : F.sel('cat', 'Category', d.cat, [['', 'Choose'], ...live(S.categories).filter(c => c.kind === d.type).map(c => [c.id, c.name])], { r: false }) + F.who(d.who)) + F.tog('auto', 'Record it automatically', d.auto, 'Added the next time you open Khata on or after the date.') + (d.id ? `<div class="btns">${d.done ? '' : `<button type="button" class="btn alt" data-a="skipOne" data-id="${d.id}">Skip the next one</button>`}<button type="button" class="btn red" data-a="delSched" data-id="${d.id}">Delete</button></div>` : ''),
+    body: d => F.seg('type', '', d.type, [['expense', 'Bill'], ['income', 'Income'], ['transfer', 'Transfer']]).replace('class="f"', 'class="f" style="margin-top:10px"') + F.text('name', 'Name', d.name, { ph: { expense: 'House rent', income: 'Salary', transfer: 'DPS deposit' }[d.type], max: 40 }) + `<div class="cols">${F.money('amount', 'Amount', d.amount, { ph: '0', cur: (C.acct(S, d.acct) || {}).cur })}${F.sel('freq', 'Repeats', d.freq, Object.entries(C.FREQ))}</div>${F.date('next', 'Next date', d.next)}` + F.sel('acct', d.type === 'income' ? 'Received in' : 'Paid from', d.acct, acctOpts(a => C.isLiquid(a.type) || a.type === 'card' || a.id === d.acct)) + (d.type === 'transfer' ? F.sel('to', 'To', d.to, acctOpts(a => a.id !== d.acct, ['', 'Choose an account'])) : F.sel('cat', 'Category', d.cat, [['', 'Choose'], ...live(S.categories).filter(c => c.kind === d.type).map(c => [c.id, c.name])], { r: false })) + F.more(d, [d.auto ? 'Records itself' : 'Asks you first', d.type === 'transfer' ? '' : names()[d.who]].filter(Boolean).join(', '), F.tog('auto', 'Record it automatically', d.auto, 'Added the next time you open Khata on or after the date.') + (d.type === 'transfer' ? '' : F.who(d.who)) + (d.freq === 'once' ? '' : F.date('end', 'Last date (optional)', d.end)), d.type === 'transfer' ? 'Automatic and last date' : 'Automatic, person and last date') + (d.id ? `<div class="btns">${d.done ? '' : `<button type="button" class="btn alt" data-a="skipOne" data-id="${d.id}">Skip the next one</button>`}<button type="button" class="btn red" data-a="delSched" data-id="${d.id}">Delete</button></div>` : ''),
     save: d => {
       if (!d.name.trim()) return ['name', 'Give it a name.']; const v = money(d.amount); if (!v) return ['amount', 'Enter an amount above zero.']; const e = okDate(d.next, true); if (e) return ['next', e]; if (d.end && (!C.isDate(d.end) || d.end < d.next)) return ['end', 'The last date must be after the next one.'];
       if (d.type === 'transfer' ? !d.to || d.to === d.acct : !d.cat) return d.type === 'transfer' ? ['to', 'Choose where the money goes.'] : ['cat', 'Pick a category.'];
@@ -1411,7 +1549,7 @@ function postSched(r, amount, date, acct) {
   if (r.type === 'transfer') { t.to = r.to; if (to.type === 'loan' && to.rate) { const i = Math.min(amount, Math.round(Math.max(0, -(C.balances(S).get(to.id) || 0)) * to.rate / 1200)); if (i) { S.tx.push({ id: C.id(), type: 'expense', date, amount: i, acct: a.id, cat: 'cInterest', who: r.who || 'me', note: `Interest, ${to.name}`, at: Date.now(), r: t.r }); t.amount = amount - i; } } if (to.cur !== a.cur) t.toAmount = C.fromBase(S, C.toBase(S, t.amount, a.cur), to.cur); } else t.cat = r.cat;
   if (t.amount > 0) S.tx.push(t);
 }
-A.post = d => { const r = find('sched', d.id), to = C.acct(S, r.to); sheet({ title: r.name, ok: 'Record', focus: null, d: { amount: C.toInput(r.amount), date: r.next > now ? now : r.next, acct: r.acct }, body: x => `<div class="amt"><span>${esc((C.SYMBOL[(C.acct(S, x.acct) || {}).cur] || '').trim())}</span><input name="amount" inputmode="decimal" maxlength="16" aria-label="Amount" value="${esc(x.amount)}"></div>${to && to.type === 'loan' && to.rate ? `<p class="note">About ${m(interestOf(to), to.cur, { round: true })} of this is interest. The rest lowers the loan.</p>` : ''}` + F.date('date', 'Date', x.date) + F.sel('acct', r.type === 'income' ? 'Received in' : 'Paid from', x.acct, acctOpts(a => C.isLiquid(a.type) || a.type === 'card')) + `<div class="btns"><button type="button" class="btn alt" data-a="skipOne" data-id="${r.id}">Skip this one</button><button type="button" class="btn alt" data-a="sched" data-id="${r.id}">Edit schedule</button></div>`, save: x => { const v = money(x.amount); if (!v) return ['amount', 'Enter an amount above zero.']; const e = okDate(x.date); if (e) return ['date', e]; if (x.acct === r.to) return ['acct', 'Pick a different account to pay from.']; commit(`${r.name} recorded.`, () => { const q = find('sched', r.id); postSched(q, v, x.date, x.acct); stepOn(q); }); } }); };
+A.post = d => { const r = find('sched', d.id), to = C.acct(S, r.to); sheet({ title: r.name, ok: 'Record', focus: null, d: { amount: C.toInput(r.amount), date: r.next > now ? now : r.next, acct: r.acct }, body: x => F.amt(x.amount, (C.acct(S, x.acct) || {}).cur, 'Amount') + `${to && to.type === 'loan' && to.rate ? `<p class="note">About ${m(interestOf(to), to.cur, { round: true })} of this is interest. The rest lowers the loan.</p>` : ''}` + F.date('date', 'Date', x.date) + F.sel('acct', r.type === 'income' ? 'Received in' : 'Paid from', x.acct, acctOpts(a => C.isLiquid(a.type) || a.type === 'card')) + `<div class="btns"><button type="button" class="btn alt" data-a="skipOne" data-id="${r.id}">Skip this one</button><button type="button" class="btn alt" data-a="sched" data-id="${r.id}">Edit schedule</button></div>`, save: x => { const v = money(x.amount); if (!v) return ['amount', 'Enter an amount above zero.']; const e = okDate(x.date); if (e) return ['date', e]; if (x.acct === r.to) return ['acct', 'Pick a different account to pay from.']; commit(`${r.name} recorded.`, () => { const q = find('sched', r.id); postSched(q, v, x.date, x.acct); stepOn(q); }); } }); };
 A.skipOne = d => { closeSheet(); commit('Skipped to the next date.', () => stepOn(find('sched', d.id))); };
 A.delSched = d => { closeSheet(); commit('Schedule deleted.', () => { S.sched = S.sched.filter(r => r.id !== d.id); }); };
 function runAuto() { let n = 0; const due = S.sched.filter(r => r.auto && !r.done && r.next <= now); if (!due.length) return; commit(null, () => { for (const r of due) { let k = 0; while (!r.done && r.next <= now && k++ < 60) { postSched(r, r.amount, r.next); stepOn(r); n++; } } }); undoToast(`${plural(n, 'scheduled record')} added.`); }
@@ -1431,24 +1569,24 @@ A.dropRate = d => { closeSheet(); commit(`${d.cur} removed.`, () => { delete S.s
 const fname = (x, e) => `Khata_${x}_${now}.${e}`;
 const marked = () => { quiet(() => { S.settings.backupAt = now; S.settings.changes = 0; }); toast('Backup handed over. Check that it reached the place you chose.'); };
 A.backup = async () => { if (await deliver(fname('backup', 'json'), await makeBackup(), 'application/json')) marked(); };
-A.backupLock = () => sheet({ title: 'Backup with a password', ok: 'Create', focus: 'p1', d: { p1: '', p2: '' }, body: d => F.text('p1', 'Password', d.p1, { type: 'password', h: 'At least 8 characters.' }) + F.text('p2', 'Type it again', d.p2, { type: 'password' }) + '<p class="note">Without this password the file cannot be opened by anyone, you included. Store it somewhere safe.</p>', save: d => { if (d.p1.length < 8) return ['p1', 'Use at least 8 characters.']; if (d.p1 !== d.p2) return ['p2', 'The two passwords differ.']; const p = d.p1; makeBackup(p).then(text => { sheet({ title: 'Backup is ready', d: {}, body: () => '<p style="padding:16px 0">Save it to iCloud Drive or send it to yourself.</p><button type="button" class="btn w" data-a="yes">Save locked backup</button>', yes: async () => { if (await deliver(fname('locked_backup', 'json'), text, 'application/json')) marked(); } }); }); } });
+A.backupLock = () => sheet({ title: 'Backup with a password', ok: 'Create', focus: 'p1', d: { p1: '', p2: '' }, body: d => F.text('p1', 'Password', d.p1, { type: 'password', h: 'At least 8 characters.' }) + F.text('p2', 'Type it again', d.p2, { type: 'password' }) + '<p class="note">Without this password the file cannot be opened by anyone, you included. Store it somewhere safe.</p>', save: d => { if (d.p1.length < 8) return ['p1', 'Use at least 8 characters.']; if (d.p1 !== d.p2) return ['p2', 'The two passwords differ.']; const p = d.p1; makeBackup(p).then(text => { sheet({ title: 'Backup is ready', d: {}, body: () => '<p class="say">Save it to iCloud Drive or send it to yourself.</p>', foot: '<button type="button" class="btn" data-a="yes">Save locked backup</button>', yes: async () => { if (await deliver(fname('locked_backup', 'json'), text, 'application/json')) marked(); } }); }); } });
 A.copyBackup = async () => { const t = await makeBackup(); try { await navigator.clipboard.writeText(t); marked(); toast('Backup copied. Paste it into a note and save it.'); } catch (e) { sheet({ title: 'Copy this text', d: {}, body: () => `<label class="f"><span>Backup</span><textarea readonly rows="10">${esc(t)}</textarea></label>` }); } };
 A.csv = async () => { if (!S.tx.length) return toast('There are no records to export yet.'); await deliver(fname('records', 'csv'), C.csv(S), 'text/csv'); };
 A.pickFile = () => { const i = document.createElement('input'); i.type = 'file'; i.style.display = 'none'; i.id = 'picker'; document.body.append(i); i.onchange = async () => { const f = i.files[0]; i.remove(); if (!f) return; if (f.size > 60e6) return toast('That file is too large to be a Khata backup.'); offer(await f.text()); }; i.click(); };
 A.pasteFile = () => sheet({ title: 'Paste backup text', ok: 'Open', focus: 'txt', d: { txt: '' }, body: () => '<label class="f"><span>Text</span><textarea name="txt" rows="8" autocapitalize="off" spellcheck="false"></textarea></label>', save: d => { if (!d.txt.trim()) return ['txt', 'Paste the text first.']; const t = d.txt; setTimeout(() => offer(t), 0); } });
 A.openCopy = async d => { const t = await Store.get(d.k); if (t) offer(t, `Copy from ${C.fmtDate(d.k.slice(5), true)}`); };
 async function offer(text, label, pass) {
-  let r; try { r = await openFile(text, pass); } catch (e) { return sheet({ title: 'Could not open it', d: {}, body: () => `<p style="padding:16px 0">${esc(e.message)}</p>` }); }
+  let r; try { r = await openFile(text, pass); } catch (e) { return sheet({ title: 'Could not open it', d: {}, body: () => `<p class="say">${esc(e.message)}</p>` }); }
   if (r.kind === 'needpass') return sheet({ title: 'Locked backup', ok: 'Open', focus: 'p', d: { p: '' }, body: () => F.text('p', 'Password', '', { type: 'password' }), save: d => { const p = d.p; setTimeout(() => offer(text, label, p), 0); } });
   if (r.kind === 'starter') {
     const ps = (r.data.plans || []).filter(p => p && p.name && C.PLAN_KINDS[p.kind]);
-    if (!ps.length) return sheet({ title: 'Nothing to add', d: {}, body: () => '<p style="padding:16px 0">This starter file holds no plans.</p>' });
-    return sheet({ title: 'Add these plans?', d: {}, body: () => ps.map(p => row({ t: String(p.name), s: `${C.PLAN_KINDS[p.kind]}${C.isDate(p.start) ? ', ' + C.fmtDate(p.start, true) : ''}, ${plural((p.items || []).length, 'line')}` })).join('') + '<p class="note">Your existing records stay as they are.</p><div class="btns"><button type="button" class="btn w" data-a="yes">Add to Khata</button></div>', yes: () => { const setup = S.settings.setup; commit(setup ? 'Plans added.' : null, () => { for (const p of ps) S.plans.push({ id: C.id(), kind: p.kind, name: String(p.name).slice(0, 50), start: C.isDate(p.start) ? p.start : null, end: C.isDate(p.end) ? p.end : null, cur: C.CURRENCIES.includes(p.cur) ? p.cur : B(), budget: Number.isSafeInteger(p.budget) ? p.budget : null, who: ['me', 'spouse', 'joint'].includes(p.who) ? p.who : 'joint', outside: true, status: 'open', note: String(p.note || '').slice(0, 500), items: (p.items || []).map(i => ({ id: C.id(), name: String(i.name).slice(0, 40), planned: Number.isSafeInteger(i.planned) ? i.planned : 0, note: String(i.note || '').slice(0, 80) })) }); }); if (setup) go('goals:plans'); else { U.step = 2; render(); toast('Plan added. Now set up your money.'); } } });
+    if (!ps.length) return sheet({ title: 'Nothing to add', d: {}, body: () => '<p class="say">This starter file holds no plans.</p>' });
+    return sheet({ title: 'Add these plans?', d: {}, body: () => ps.map(p => row({ t: String(p.name), s: `${C.PLAN_KINDS[p.kind]}${C.isDate(p.start) ? ', ' + C.fmtDate(p.start, true) : ''}, ${plural((p.items || []).length, 'line')}` })).join('') + '<p class="note">Your existing records stay as they are.</p>', foot: '<button type="button" class="btn" data-a="yes">Add to Khata</button>', yes: () => { const setup = S.settings.setup; commit(setup ? 'Plans added.' : null, () => { for (const p of ps) S.plans.push({ id: C.id(), kind: p.kind, name: String(p.name).slice(0, 50), start: C.isDate(p.start) ? p.start : null, end: C.isDate(p.end) ? p.end : null, cur: C.CURRENCIES.includes(p.cur) ? p.cur : B(), budget: Number.isSafeInteger(p.budget) ? p.budget : null, who: ['me', 'spouse', 'joint'].includes(p.who) ? p.who : 'joint', outside: true, status: 'open', note: String(p.note || '').slice(0, 500), items: (p.items || []).map(i => ({ id: C.id(), name: String(i.name).slice(0, 40), planned: Number.isSafeInteger(i.planned) ? i.planned : 0, note: String(i.note || '').slice(0, 80), ...(C.CURRENCIES.includes(i.cur) ? { cur: i.cur } : {}) })) }); }); if (setup) go('goals:plans'); else { U.step = 2; render(); toast('Plan added. Now set up your money.'); } } });
   }
   const n = r.data, w = C.worth(n, C.balances(n)), last = n.tx.reduce((x, t) => (t.date > x ? t.date : x), '');
-  sheet({ title: label || 'Open this backup?', d: {}, body: () => (r.saved ? row({ t: 'Saved on', v: C.fmtDate(r.saved, true) }) : '') + row({ t: 'Accounts', v: String(n.accounts.length) }) + row({ t: 'Records', v: String(n.tx.length), s: last ? `Latest ${C.fmtDate(last, true)}` : '' }) + row({ t: 'Net worth', v: C.fmt(w.net, n.settings.base, { round: true }) }) + `<p class="note">${S.tx.length || S.accounts.length ? `This replaces the ${plural(S.tx.length, 'record')} in Khata now. You can undo it right after.` : 'This loads everything in the file.'}</p><div class="btns"><button type="button" class="btn w" data-a="yes">Use this backup</button></div>`, yes: () => { const pin = S.settings.pin; commit('Backup opened.', () => { S = n; S.settings.setup = true; S.settings.pin = pin; S.settings.example = !!n.settings.example; }, { ms: 15000 }); go('home', true); } });
+  sheet({ title: label || 'Open this backup?', d: {}, body: () => (r.saved ? row({ t: 'Saved on', v: C.fmtDate(r.saved, true) }) : '') + row({ t: 'Accounts', v: String(n.accounts.length) }) + row({ t: 'Records', v: String(n.tx.length), s: last ? `Latest ${C.fmtDate(last, true)}` : '' }) + row({ t: 'Net worth', v: C.fmt(w.net, n.settings.base, { round: true }) }) + `<p class="note">${S.tx.length || S.accounts.length ? `This replaces the ${plural(S.tx.length, 'record')} in Khata now. You can undo it right after.` : 'This loads everything in the file.'}</p>`, foot: '<button type="button" class="btn" data-a="yes">Use this backup</button>', yes: () => { const pin = S.settings.pin; commit('Backup opened.', () => { S = n; S.settings.setup = true; S.settings.pin = pin; S.settings.example = !!n.settings.example; }, { ms: 15000 }); go('home', true); } });
 }
-A.erase = () => sheet({ title: 'Erase everything', ok: 'Erase', focus: 'w', d: { w: '' }, body: () => '<p style="padding:16px 0 0">This deletes every account, record, goal, plan and automatic copy on this device. Save a backup first if you may want them again.</p>' + F.text('w', 'Type ERASE to confirm', '', { max: 5 }), save: d => { if (d.w.trim().toUpperCase() !== 'ERASE') return ['w', 'Type ERASE to confirm.']; wipe(); } });
+A.erase = () => sheet({ title: 'Erase everything', ok: 'Erase everything', focus: 'w', d: { w: '' }, body: () => '<p class="say">This deletes every account, record, goal, plan and automatic copy on this device. Save a backup first if you may want them again.</p>' + F.text('w', 'Type ERASE to confirm', '', { max: 5 }), save: d => { if (d.w.trim().toUpperCase() !== 'ERASE') return ['w', 'Type ERASE to confirm.']; wipe(); } });
 async function wipe() { for (const k of await Store.keys()) if (k !== 'probe') await Store.del(k); S = C.blank(); U.step = 1; U.who = 'all'; U.ym = null; U.f = {}; U.q = ''; await persist(); go('home', true); toast('Everything erased.'); }
 A.fresh = () => ask('Clear the example data?', 'You start with an empty book.', 'Start fresh', wipe);
 
@@ -1476,7 +1614,8 @@ A.pin = () => {
 };
 
 /* ===== events ===== */
-document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled) return; if (locked && !b.closest('#lock') && !b.closest('#sheet')) return; const f = A[b.dataset.a]; if (f) f(Object.assign({}, b.dataset), b, e); });
+document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b || b.disabled || (!sh && b.closest('#sheet'))) return; if (locked && !b.closest('#lock') && !b.closest('#sheet')) return; const f = A[b.dataset.a]; if (f) f(Object.assign({}, b.dataset), b, e); });
+document.addEventListener('toggle', e => { if (e.target.id === 'freeHow') U.freeOpen = e.target.open; }, true);
 document.addEventListener('change', e => {
   const t = e.target; if (t.closest('#sheet')) return;
   if (t.id === 'who') { U.who = t.value; render(); } else if (t.id === 'tbl') { U.table = t.checked; render(); } else if (t.closest('[data-set]')) quiet(() => { S.settings[t.name] = t.value; });
