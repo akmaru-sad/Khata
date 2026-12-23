@@ -170,7 +170,7 @@ dialog{position:fixed;inset:0;z-index:50;border:0;padding:0;margin:auto auto var
 dialog:not([open]){pointer-events:none}
 dialog,dialog::backdrop,dialog footer{touch-action:none}
 dialog::backdrop{background:rgba(10,15,25,.52)}
-dialog form{display:flex;flex-direction:column;max-height:calc(100dvh - var(--top) - 22px - var(--kb,0px))}
+dialog form{display:flex;flex-direction:column;max-height:calc(var(--vh,100dvh) - var(--top) - 22px)}
 dialog header{position:relative;display:flex;align-items:center;gap:8px;padding:18px 8px 6px 20px;flex:none;touch-action:none;user-select:none;-webkit-user-select:none}
 .grip{position:absolute;top:8px;left:50%;width:38px;height:5px;margin-left:-19px;border-radius:3px;background:var(--rule)}
 dialog header h2{flex:1;font:600 21px/1.2 var(--num);overflow-wrap:anywhere}
@@ -188,14 +188,15 @@ dialog footer .btn{flex:1;min-height:50px;font-size:17px;border-radius:12px}
 .kb{display:none;width:56px;min-height:50px;border-radius:12px;background:var(--field);align-items:center;justify-content:center;flex:none;color:var(--ink)}
 .typing .kb{display:flex}.typing dialog footer{padding-bottom:10px}.typing footer.none{padding:8px 20px;border-top:1px solid var(--rule)}.typing footer.none>div{justify-content:flex-end}
 .err{color:var(--bad);font-size:15px;font-weight:500;padding-bottom:8px}.err:empty{display:none}
+#vp{position:fixed;inset:0;visibility:hidden;pointer-events:none;z-index:-1}
 #kbd{display:none;position:fixed;right:16px;bottom:calc(var(--kb,0px) + 12px);z-index:40;background:#17202e;color:#fff;border-radius:12px;min-height:46px;padding:0 14px;align-items:center;gap:8px;font-weight:600;font-size:15px;box-shadow:0 4px 14px rgba(15,30,60,.32)}
 :root[data-theme=dark] #kbd{background:#39424f}
 .typing:not(.frozen) #kbd{display:flex}.typing:not(.frozen) .add{display:none}
 @media (prefers-reduced-motion:no-preference){
- dialog{transform:translateY(100%);transition:transform .24s cubic-bezier(.25,.8,.3,1),display .24s allow-discrete,overlay .24s allow-discrete}
+ dialog{transform:translateY(100%);transition:transform .24s cubic-bezier(.25,.8,.3,1),opacity .18s,display .24s allow-discrete,overlay .24s allow-discrete}
  dialog[open]{transform:none}
  dialog::backdrop{opacity:0;transition:opacity .24s,display .24s allow-discrete,overlay .24s allow-discrete}dialog[open]::backdrop{opacity:1}
- @starting-style{dialog[open]{transform:translateY(100%)}dialog[open]::backdrop{opacity:0}}
+ @starting-style{dialog[open]{transform:translateY(28px);opacity:0}dialog[open]::backdrop{opacity:0}}
  dialog.drag{transition:none}
 }
 
@@ -247,6 +248,7 @@ ol.steps{padding-left:22px}ol.steps li{margin:10px 0}
 <div id="top"></div>
 <main id="view"></main>
 <div id="foot"></div>
+<div id="vp" aria-hidden="true"></div>
 <button id="kbd" type="button" data-a="kbd"></button>
 <dialog id="sheet"></dialog>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -656,7 +658,7 @@ if (typeof module !== 'undefined') module.exports = C;
 /* ===== helpers ===== */
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '1.0.1060';
+const VERSION = '1.0.2069';
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isPhone = isIOS || /Android/.test(navigator.userAgent);
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -800,7 +802,7 @@ function freeze(on) {
 function sheet(o) {
   sh = o; const d = $('#sheet'); d.style.transform = ''; d.classList.remove('drag'); drawSheet(true); freeze(true);
   if (!d.open) { try { d.showModal(); } catch (e) { d.setAttribute('open', ''); } }
-  const f = o.focus && $(`[name="${o.focus}"]`, d); if (f) f.focus(); else $('.x', d).blur();
+  const f = o.focus && $(`[name="${o.focus}"]`, d); if (f) f.focus({ preventScroll: true }); else $('.x', d).blur();
 }
 function drawSheet(fresh) {
   const d = $('#sheet'), top = fresh ? 0 : ($('.body', d) || {}).scrollTop || 0;
@@ -838,17 +840,34 @@ $('#sheet').addEventListener('input', e => {
 /* While a sheet is open only its own content may scroll, and never past its ends. */
 { let y = 0; document.addEventListener('touchstart', e => { y = e.touches[0].clientY; }, { passive: false }); // not passive, or the browser may start moving the page before touchmove can stop it
   document.addEventListener('touchmove', e => {
-    if (!sh || e.touches.length > 1) return; const box = e.target.closest && e.target.closest('#sheet textarea, #sheet .body'), up = e.touches[0].clientY - y;
+    if (!sh || e.touches.length > 1) return; typeAt = -1e9; const box = e.target.closest && e.target.closest('#sheet textarea, #sheet .body'), up = e.touches[0].clientY - y;
     if (!box || box.scrollHeight <= box.clientHeight + 1 || (up > 0 && box.scrollTop <= 0) || (up < 0 && box.scrollTop + box.clientHeight >= box.scrollHeight - 1)) { if (e.cancelable) e.preventDefault(); }
   }, { passive: false }); }
 
 /* ----- on-screen keyboard ----- */
 const typable = t => t && t.matches && t.matches('textarea:not([readonly]),input:not([type=date]):not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file])');
 const hideKeys = () => { if (typable(document.activeElement)) document.activeElement.blur(); };
-const lift = () => { const v = window.visualViewport; if (!v) return; const k = document.documentElement.clientHeight - v.height - v.offsetTop; document.documentElement.style.setProperty('--kb', k > 80 && v.scale < 1.05 ? Math.round(k) + 'px' : '0px'); };
+/* Fits forms to the part of the screen that can be seen. When the keyboard opens an iPhone does two things: it makes the
+   visible area shorter, and it may also slide that area down the page to reach the field. --vh is the visible height and
+   --kb the hidden strip below it. Height must follow v.height alone: once the view has slid all the way down, --kb is 0
+   although the keyboard is up. */
+const lift = () => {
+  const v = window.visualViewport; if (!v) return; const all = $('#vp').offsetHeight, up = all - v.height > 80 && v.scale < 1.05, css = document.documentElement.style;
+  css.setProperty('--vh', up ? Math.round(v.height) + 'px' : '100dvh'); css.setProperty('--kb', up ? Math.max(0, Math.round(all - v.height - v.offsetTop)) + 'px' : '0px');
+  if (up && performance.now() - typeAt < 1000) showField();
+};
+let typeAt = -1e9; // when a field last got focus, or long ago once the finger moves the form
+/* Keeps the field being typed in inside the form's own scroll area. */
+function showField() {
+  const f = document.activeElement, b = $('#sheet .body'); if (!b || !b.contains(f) || !typable(f)) return;
+  const y = b.getBoundingClientRect(); let x = (f.closest('.f,.amt') || f).getBoundingClientRect(); if (x.height > y.height - 18) x = f.getBoundingClientRect(); // no room for label and field: keep the field
+  if (x.top < y.top) b.scrollTop -= y.top - x.top + 8; else if (x.bottom > y.bottom) b.scrollTop += Math.min(x.bottom - y.bottom + 8, x.top - y.top - 8);
+}
+/* The view keeps moving for a moment after the keyboard starts, and iOS does not always report the last step. */
+const settle = () => [60, 160, 320, 520, 800].forEach(t => setTimeout(lift, t));
 if (window.visualViewport) { visualViewport.addEventListener('resize', lift); visualViewport.addEventListener('scroll', lift); }
-document.addEventListener('focusin', e => document.body.classList.toggle('typing', touch && typable(e.target)));
-document.addEventListener('focusout', () => setTimeout(() => { if (typable(document.activeElement)) return; document.body.classList.remove('typing'); if (lockY != null) scrollTo(0, 0); lift(); }, 60));
+document.addEventListener('focusin', e => { document.body.classList.toggle('typing', touch && typable(e.target)); if (typable(e.target)) { typeAt = performance.now(); settle(); } });
+document.addEventListener('focusout', () => setTimeout(() => { if (typable(document.activeElement)) return; document.body.classList.remove('typing'); if (lockY != null) scrollTo(0, 0); lift(); settle(); }, 60));
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && touch && typable(e.target) && e.target.tagName === 'INPUT') { e.preventDefault(); hideKeys(); } });
 
 const ask = (title, text, ok, f) => sheet({ title, d: {}, body: () => `<p class="say">${text}</p>`, foot: `<button type="button" class="btn${/^(Delete|Remove|Start fresh|Continue to erase)/.test(ok) ? ' danger' : ''}" data-a="yes">${ok}</button>`, yes: f });
