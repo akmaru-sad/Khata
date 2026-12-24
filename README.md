@@ -2,7 +2,7 @@
 
 A simple money manager that runs offline on your phone. No account, no ads, no server. Your records stay on your device.
 
-**Open the app:** https://YOUR-USERNAME.github.io/khata/
+**Open the app:** https://akmaru-sad.github.io/Khata/
 
 | Records | Add an expense | Calendar |
 |:---:|:---:|:---:|
