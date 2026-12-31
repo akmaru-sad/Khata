@@ -751,7 +751,7 @@ if (typeof module !== 'undefined') module.exports = C;
 /* ===== helpers ===== */
 const $ = (q, e = document) => e.querySelector(q), $$ = (q, e = document) => [...e.querySelectorAll(q)];
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const VERSION = '1.0.9550';
+const VERSION = '1.0.9946';
 const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
 const isPhone = isIOS || /Android/.test(navigator.userAgent);
 const standalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
@@ -1333,8 +1333,8 @@ P.help = () => ({ t: 'Help', up: 'more', h: `<div class="help">${[
 P.setup = () => {
   const n = U.step || 1;
   if (n === 1) return { t: 'Khata', bare: 1, h: `<div class="setup"><h2>Every taka in one ledger</h2><p class="lead">Accounts, budgets, trips, gifts, savings and debts, kept on this phone and usable with no connection.</p><button class="btn w" data-a="step" data-n="2">Set up my money</button><button class="btn alt w" data-a="pickFile">Open a backup or starter file</button><button class="btn alt w" data-a="example">Explore with example data</button></div>` };
-  const have = accts(), v = U.su || {}, pickCur = !S.accounts.length && !S.tx.length && !S.plans.length; // the main currency is fixed once accounts exist
-  return { t: 'Set up', bare: 1, h: `<div class="setup"><h2>What do you have today?</h2><p class="lead">Rough figures are fine. Leave blank what you do not use. Deposits, cards and loans can be added later under Accounts.</p>${have.length ? sec('Added', have.map(a => row({ t: a.name, v: m(bal().get(a.id), a.cur), a: 'editAcct', d: { id: a.id } })).join('')) : ''}<form id="su">${pickCur ? F.sel('base', 'Currency', B(), C.CURRENCIES.map(c => [c, c]), { r: false }) : ''}${[['cash', 'Cash'], ['bank', 'Bank'], ['wallet', B() === 'BDT' ? 'bKash or Nagad' : 'Mobile wallet']].map(x => F.text(x[0], x[1], v[x[0]] || '', { mode: 'decimal', ph: '0', max: 20 })).join('')}<button class="btn w">Start using Khata</button></form></div>` };
+  const have = accts();
+  return { t: 'Set up', bare: 1, h: `<div class="setup"><h2>What do you have today?</h2><p class="lead">Rough figures are fine. Leave blank what you do not use. Deposits, cards and loans can be added later under Accounts.</p>${have.length ? sec('Added', have.map(a => row({ t: a.name, v: m(bal().get(a.id), a.cur), a: 'editAcct', d: { id: a.id } })).join('')) : ''}<form id="su">${[['cash', 'Cash'], ['bank', 'Bank'], ['wallet', 'bKash or Nagad']].map(x => F.text(x[0], x[1], '', { mode: 'decimal', ph: '0', max: 20 })).join('')}<button class="btn w">Start using Khata</button></form></div>` };
 };
 P.install = () => ({ t: 'Khata', bare: 1, h: `<div class="setup"><h2>Put Khata on your Home Screen</h2><p class="lead">Records you enter here in Safari stay in Safari. Install first, then set up inside the app.</p><ol class="steps"><li>Tap the Share button in Safari.</li><li>Choose <b>Add to Home Screen</b>, keep <b>Open as Web App</b> on if you see it, then tap Add.</li><li>Open Khata from its new icon.</li></ol><p class="note" id="ready">Preparing the offline copy\u2026</p><button class="btn alt w" data-a="skipInstall">Continue in the browser</button></div>`, after: () => { if (navigator.serviceWorker) navigator.serviceWorker.ready.then(() => { const e = $('#ready'); if (e) e.textContent = 'The offline copy is ready.'; }); } });
 
@@ -1656,10 +1656,7 @@ A.areaEd = d => { const a = d.id && find('areas', d.id), n = a ? S.goals.filter(
 A.dropArea = d => { closeSheet(); commit('Area deleted.', () => { S.areas = S.areas.filter(a => a.id !== d.id); }); };
 A.names = () => sheet({ title: 'Names', d: { me: S.settings.me, spouse: S.settings.spouse }, body: d => F.text('me', 'You', d.me, { max: 20 }) + F.text('spouse', 'Your spouse', d.spouse, { max: 20 }), save: d => commit('Names saved.', () => { S.settings.me = d.me.trim() || 'Me'; S.settings.spouse = d.spouse.trim() || 'Spouse'; }) });
 A.monthStart = () => sheet({ title: 'Budget month', d: { start: String(S.settings.start) }, body: d => F.sel('start', 'Starts on', d.start, Array.from({ length: 28 }, (_, i) => [String(i + 1), `Day ${i + 1}`]), { r: false, h: 'Budgets and monthly totals are worked out again from this day.' }), save: d => commit('Budget month updated.', () => { S.settings.start = +d.start; }) });
-A.baseCur = () => sheet({ title: 'Main currency', d: { base: B() }, body: d => F.sel('base', 'Currency', d.base, C.CURRENCIES.map(c => [c, c]), { r: false }), save: d => commit('Main currency set.', () => setBase(d.base)) });
-function setBase(c) { S.settings.base = c; S.settings.rates = {}; S.settings.group = ['BDT', 'INR', 'PKR', 'NPR'].includes(c) ? 'lakh' : 'thousand'; }
-/* Choosing the currency during setup keeps what was already typed. */
-document.addEventListener('change', e => { const f = e.target.form; if (!f || f.id !== 'su' || e.target.name !== 'base') return; U.su = Object.fromEntries(new FormData(f)); quiet(() => setBase(e.target.value)); render(); });
+A.baseCur = () => sheet({ title: 'Main currency', d: { base: B() }, body: d => F.sel('base', 'Currency', d.base, C.CURRENCIES.map(c => [c, c]), { r: false }), save: d => commit('Main currency set.', () => { S.settings.base = d.base; S.settings.rates = {}; S.settings.group = ['BDT', 'INR', 'PKR', 'NPR'].includes(d.base) ? 'lakh' : 'thousand'; }) });
 A.rate = d => sheet({ title: d.cur ? `${d.cur} rate` : 'Add a currency', focus: 'rate', d: { cur: d.cur || (C.CURRENCIES.find(c => c !== B() && !S.settings.rates[c])), rate: d.cur && S.settings.rates[d.cur] || '' }, body: x => (d.cur ? '' : F.sel('cur', 'Currency', x.cur, C.CURRENCIES.filter(c => c !== B()).map(c => [c, c]))) + F.text('rate', `${B()} for 1 ${esc(x.cur)}`, x.rate, { mode: 'decimal', h: 'Balances use this rate. Records already saved keep the rate they had.' }) + (d.cur && S.settings.rates[d.cur] && !S.accounts.some(a => a.cur === d.cur) && !S.plans.some(p => p.cur === d.cur) ? `<div class="btns"><button type="button" class="btn red" data-a="dropRate" data-cur="${esc(d.cur)}">Remove ${esc(d.cur)}</button></div>` : ''), save: x => { const r = readRate(x.rate); if (!r) return ['rate', 'Enter the rate as a number.']; commit(`${x.cur} rate saved.`, () => setRate(x.cur, r)); } });
 A.dropRate = d => { closeSheet(); commit(`${d.cur} removed.`, () => { delete S.settings.rates[d.cur]; }); };
 
@@ -1726,7 +1723,7 @@ document.addEventListener('input', e => {
 });
 document.addEventListener('submit', e => {
   if (e.target.id !== 'su') return; e.preventDefault(); const f = new FormData(e.target), made = [];
-  for (const [k, n] of [['cash', 'Cash'], ['bank', 'Bank'], ['wallet', B() === 'BDT' ? 'bKash' : 'Mobile wallet']]) { const raw = String(f.get(k) || '').trim(), v = raw ? C.toMinor(raw) : null; if (raw && v == null) return toast(`Enter the ${n} balance as a number, or leave it blank.`); if (raw || k === 'cash' && !accts().length) made.push({ id: C.id(), type: k, name: n, cur: B(), opening: v || 0, from: now, who: 'me', note: '' }); }
+  for (const [k, n] of [['cash', 'Cash'], ['bank', 'Bank'], ['wallet', 'bKash']]) { const raw = String(f.get(k) || '').trim(), v = raw ? C.toMinor(raw) : null; if (raw && v == null) return toast(`Enter the ${n} balance as a number, or leave it blank.`); if (raw || k === 'cash' && !accts().length) made.push({ id: C.id(), type: k, name: n, cur: B(), opening: v || 0, from: now, who: 'me', note: '' }); }
   quiet(() => S.accounts.push(...made)); A.finish();
 });
 let hid = 0;
